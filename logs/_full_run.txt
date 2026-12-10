@@ -1,0 +1,244 @@
+connected spectra — reproduction run 2026-12-09T17:28:16Z
+Python 3.10.12
+
+==> examples
+
+14.1  subcubic connected realizability  (degrees 1,2,3)
+-------------------------------------------------------
+  enumerated connected histograms with n <= 7 : 43
+  necessity: every enumerated histogram with n>=5 satisfies it   OK
+  sufficiency: every (a,b,c) with n>=5 meeting it is realized    OK
+  n<5 exceptions, enumerated explicitly: [(0, 0, 4), (0, 2, 2), (0, 3, 0), (0, 4, 0), (1, 2, 1), (2, 0, 0), (2, 1, 0), (2, 2, 0), (3, 0, 1)]
+  of those, violating the n>=5 criterion: []
+
+14.2  two-colour cycles: P=(2,0), Q=(0,2), R=(1,1)
+--------------------------------------------------
+  profile order: [('v', (2, 0)), ('v', (0, 2)), ('v', (1, 1))]
+  enumerated connected histograms with n <= 6 : 29
+  necessity: every enumerated histogram satisfies the criterion  OK
+  sufficiency: every (p,q,r) meeting the criterion is realized   OK
+
+14.3  capacity obstruction: A=(3,0), B=(1,0), C=(0,1), D=(1,1)
+--------------------------------------------------------------
+  profile order: [('v', (3, 0)), ('v', (1, 0)), ('v', (0, 1)), ('v', (1, 1))]
+  enumerated connected histograms with n <= 6 : 27
+  necessity on n>2 of c<=d, d-c even, a+b+c even, b+c<=a+2       OK
+  on n<=2 the other three conditions still hold                  OK
+  enumerated histograms on n<=2 violating c<=d: [(0, 0, 2, 0)]
+  (4k,k,2k,k) violates c<=d for every k in 1..39                 OK
+  for EVEN k it passes both parities and the edge-count bound    OK
+  for ODD k the blue parity c+d=3k fails, so the family is a counterexample only for even k OK
+  sufficiency at reduced size >= 5 (the stated claim)            OK
+  exception list below reduced size 5 is exactly as published (10 of them) OK
+  every exception has reduced size <= 4                          OK
+  exceptions (claimed by the criterion, not realizable):
+     (a,b,c,d)=(0, 0, 0, 2)  n=2  reduced=1
+     (a,b,c,d)=(1, 0, 1, 1)  n=3  reduced=2
+     (a,b,c,d)=(1, 1, 0, 0)  n=2  reduced=2
+     (a,b,c,d)=(2, 0, 0, 0)  n=2  reduced=2
+     (a,b,c,d)=(2, 0, 0, 2)  n=4  reduced=3
+     (a,b,c,d)=(2, 0, 2, 2)  n=6  reduced=4
+     (a,b,c,d)=(2, 1, 1, 1)  n=5  reduced=4
+     (a,b,c,d)=(2, 2, 0, 0)  n=4  reduced=4
+     (a,b,c,d)=(3, 0, 1, 1)  n=5  reduced=4
+     (a,b,c,d)=(3, 1, 0, 0)  n=4  reduced=4
+
+======================================================================
+All example spectra agree with brute-force enumeration.
+
+==> switching
+protected switching lemma, randomized stress test
+thresholds K(Delta): {1: 1, 2: 5, 3: 13, 4: 25, 5: 41, 6: 61, 7: 85, 8: 113}
+
+instances attempted: 600
+instances run      : 424
+instances discarded: 176  (builder could not meet the hypothesis)
+total swaps        : 2245
+instances by Delta : {2: 55, 3: 62, 4: 57, 5: 66, 6: 62, 7: 52, 8: 70}
+
+every instance ended simple, with protected edges intact,
+every vertex's per-colour incidence count preserved, and every
+edge still oriented from its tau_1 type to its tau_2 type.
+
+==> switching_edge
+protected switching lemma, targeted edge cases
+--------------------------------------------------------------
+  two loops of the same colour                                 OK
+  cross-colour parallel pair                                   OK
+  protected edge duplicated by an unprotected one              OK
+  exactly K unprotected edges, max degree really Delta (2,3,4) OK
+  Delta <= 1 needs no repair                                   OK
+  all edges protected and H simple                             OK
+
+randomized stress, second seed
+--------------------------------------------------------------
+  instances 273 (discarded 127), swaps 1514, by Delta {2: 45, 3: 25, 4: 41, 5: 47, 6: 35, 7: 40, 8: 40}
+
+==============================================================
+All edge cases pass.
+
+==> certificate
+certificate construction vs brute-force oracle (n <= 5)
+==============================================================
+
+two-colour degree two (14.2)
+----------------------------
+  profiles: [('v', (2, 0)), ('v', (0, 2)), ('v', (1, 1))]
+  oracle: 18 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 3^10 colourings x 1^5 typings at n=5)
+  certificate: 18 histograms
+  AGREE
+
+capacity obstruction (14.3)
+---------------------------
+  profiles: [('v', (3, 0)), ('v', (1, 0)), ('v', (0, 1)), ('v', (1, 1))]
+  oracle: 12 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 3^10 colourings x 1^5 typings at n=5)
+  certificate: 12 histograms
+  AGREE
+
+heterotypic single colour
+-------------------------
+  profiles: [('s', (1,)), ('s', (2,)), ('t', (1,)), ('t', (2,))]
+  oracle: 7 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 2^10 colourings x 2^5 typings at n=5)
+  certificate: 7 histograms
+  AGREE
+
+heterotypic two colours
+-----------------------
+  profiles: [('s', (1, 0)), ('s', (0, 1)), ('s', (1, 1)), ('s', (2, 0)), ('t', (1, 0)), ('t', (2, 0))]
+  oracle: 7 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 3^10 colourings x 2^5 typings at n=5)
+  certificate: 7 histograms
+  AGREE
+
+parallel colours, same endpoints
+--------------------------------
+  profiles: [('v', (1, 0)), ('v', (0, 1)), ('v', (1, 1)), ('v', (2, 0)), ('v', (0, 2))]
+  oracle: 39 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 3^10 colourings x 1^5 typings at n=5)
+  certificate: 39 histograms
+  AGREE
+
+zero-degree profile present
+---------------------------
+  profiles: [('v', (0,)), ('v', (1,)), ('v', (2,))]
+  oracle: 8 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 2^10 colourings x 1^5 typings at n=5)
+  certificate: 8 histograms
+  AGREE
+
+==============================================================
+per-system summary (n <= 5, labelled enumeration)
+  system                             profiles   oracle     cert
+  two-colour degree two (14.2)              3       18       18
+  capacity obstruction (14.3)               4       12       12
+  heterotypic single colour                 4        7        7
+  heterotypic two colours                   6        7        7
+  parallel colours, same endpoints          5       39       39
+  zero-degree profile present               3        8        8
+==============================================================
+Certificate and oracle agree on every model tested.
+
+==> chemistry
+
+alphabet
+--------
+  19 bond colours in total                                       OK
+  10 single, 8 double, 1 triple                                  OK
+  5 atom types                                                   OK
+  exactly O=S and S=S saturate both endpoints                    OK
+  17 colours survive in a connected graph with >= 2 edges        OK
+
+fragment construction (Section 15 lower bound)
+----------------------------------------------
+  every fragment respects its valence ceilings                   OK
+  16 fragments, one per allowed colour other than C-C            OK
+  fragments split 9 single / 6 double / 1 triple (8 doubles in the alphabet minus the 2 forbidden) OK
+  the 17 generator vectors are independent (det = +/-1)          OK
+  generator matrix is 17 x 17                                    OK
+
+explicit graphs from the construction
+-------------------------------------
+  192 constructed graphs are simple, connected, within valence, with exactly S edges OK
+  all 16 fragments actually appear in a constructed graph        OK
+     fragments exercised: C#C:20, C-Cl:39, C-N:32, C-O:26, C-S:23, C=C:27, C=N:26, C=O:32, C=S:19, N-N:25, N-O:25, N-S:23, N=N:20, N=O:26, O-S:20, S-S:26
+
+injectivity at fixed S
+----------------------
+  no two distinct k-vectors share a composition (S=60, 1741 samples) OK
+
+improved lower bound: kappa <= floor((S+1)/3)
+---------------------------------------------
+  kappa = floor((S+1)/3) is feasible and kappa+1 is not, S in 2..499 OK
+  graphs built AT the boundary kappa are valid, S in {2,3,7,20,61,200} OK
+     R(S) >= binom(floor((S+1)/3)+16,16):  S=12 -> 4845,  S=60 -> 7307872110
+
+exponent and sparsity
+---------------------
+     S        R_lower        R_upper              F(S)   R_up/F        ratio bound
+     50     1166803110  855420636763836  12736262814039336  6.716e-02   6.716e-02
+    100  3348108992991  17376988841260199871  784008849485092547121  2.216e-02   2.216e-02
+    200  51705423561053205  607265047705724030031291  93880001133225427989085791  6.469e-03   6.469e-03
+    400  1224031330195678384821  28708526014783756839464471406  16353164495205547449868281545406  1.756e-03   1.756e-03
+    800  52523431067981238140437335  1592750845170051165316494786714111  3478578255987634686562109035718172111  4.579e-04   4.579e-04
+  R_upper/F equals 306/((S+18)(S+17)) exactly                    OK
+
+  empirical log-log slopes on [1000000, 2000000]:
+    R_lower 15.99974   R_upper 15.99990   F 17.99988
+  predicted first-order slopes at the geometric mean S*:
+    R_lower 15.99971   R_upper 15.99990   F 17.99988
+  lower bound grows like S^16                                    OK
+  upper bound grows like S^16                                    OK
+  formal space grows like S^18                                   OK
+  therefore R(S) = Theta(S^16) and R/F = Theta(S^-2)             OK
+
+========================================================================
+Chemical alphabet, construction and exponent all verified.
+
+==> density
+Section 14.3: asymptotic density of the realizable cone
+==================================================================
+
+(1) unimodular substitution, derived symbolically
+------------------------------------------------------------------
+  derived formal slice      weights (1, 2, 2, 1)  (a = u+b+c)
+  derived realizable slice  weights (1, 2, 3, 1)  (d = v+c)
+  the a = u+b+c substitution is unimodular                       OK
+  the d = v+c substitution is unimodular                         OK
+  weight products: formal 4, realizable 6
+  derived volume ratio is 2/3                                    OK
+
+(2) direct lattice-point counting
+------------------------------------------------------------------
+      N      formal   realizable      ratio
+     40         946          672   0.710359
+     80        6391         4410   0.690033
+    160       46781        31752   0.678737
+    320      357561       240570   0.672808
+    640     2795121      1872072   0.669764
+
+  predicted limit 2/3 = 0.666667
+  counted ratio converges to 2/3 (|err| < 0.01 at N=640)         OK
+  excluded fraction converges to 1/3                             OK
+
+(2b) lattice-point ratio with NO parity constraint
+------------------------------------------------------------------
+      N      formal   realizable      ratio
+     80       23821        16163   0.678519
+    160      180441       121392   0.672752
+    320     1404081       940383   0.669750
+    640    11076961      7401832   0.668219
+  parity-free ratio also converges to 2/3                        OK
+
+(3) the parity cosets have equal density on both polytopes
+------------------------------------------------------------------
+  N=320  formal parity share 0.254658   realizable parity share 0.255821
+  N=640  formal parity share 0.252336   realizable parity share 0.252920
+  parity shares agree, so parity does not bias the ratio         OK
+
+==================================================================
+The 2/3 volume ratio and the 1/3 excluded fraction are confirmed.
+
+All logs in logs/

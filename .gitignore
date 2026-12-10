@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+
+# LaTeX build artefacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# the compiled PDF IS part of the record and is tracked deliberately
+!manuscript/connected_spectra.pdf
+
+.DS_Store
