@@ -60,24 +60,34 @@ content of the sufficiency proof by searching for a decorated tree directly.
 
 ## Lean formalization
 
-A Lean 4 + Mathlib development lives on the `lean-formalization` branch, in
-`lean/`. The **protected switching lemma (Theorem 3.1) is fully proved**:
-`Switching.lean`, 52 results, no `sorry`, with the statement's hypotheses and
-conclusion unchanged from the paper. `lean/axioms.txt` records `#print axioms`
-for all 49 completed declarations: every one depends on exactly `propext`,
-`Classical.choice` and `Quot.sound`, and none on `sorryAx`. The model in `Basic.lean` is likewise complete.
+A Lean 4 + Mathlib development in `lean/`. Two results are complete and
+machine-checked:
 
-In progress: the certificate equivalence of Section 4.6 (2 `sorry`) and the
-chemical exponent of Section 7 (5 `sorry`, with the alphabet, the two forbidden
-colours, the sixteen fragments and all valence checks already machine-checked
-by `decide`).
+- **the protected switching lemma** (Theorem 3.1), hypotheses and conclusion
+  unchanged from the paper;
+- **the equivalence between tree certificates and connected realizations**
+  (Section 4.6), `Realizable L h ↔ HasCertificate L h`, in both directions.
+
+That equivalence is the mathematical core of the main theorem. It needs neither
+Parikh's theorem nor Presburger arithmetic; those enter only afterwards, to
+deduce semilinearity from it.
+
+`lean/axioms.txt` records `#print axioms` for all 92 declarations of
+`Basic`, `Switching` and `Certificate`: every one depends on exactly `propext`,
+`Classical.choice` and `Quot.sound`, and none on `sorryAx`. Counting `sorry` in
+the sources is not enough — a proof that fails to elaborate is filled with
+`sorryAx` and leaves no `sorry` behind — so the axiom report is the thing to
+read.
+
+In progress: the chemical exponent of Section 7 (5 `sorry`), with the alphabet,
+the two forbidden colours, the sixteen fragments and all valence checks already
+machine-checked by `decide`.
 
 Not targeted: effective semilinearity itself, which would need semilinear sets,
 Presburger arithmetic, Parikh's theorem and tree automata — none of which
 Mathlib has. See `lean/README.md`.
 
-The branch is outside `main` and outside `v1.0`, and the manuscript does not
-cite it.
+The manuscript does not cite this development.
 
 ## Open gates
 
