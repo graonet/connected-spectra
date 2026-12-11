@@ -1,0 +1,1214 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage[round,authoryear]{natbib}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\providecommand{\doi}[1]{\textsc{doi}:\discretionary{}{}{}\href{https://doi.org/#1}{#1}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\Res}{\mathrm{Res}}
+\newcommand{\supp}{\mathrm{supp}}
+\DeclareMathOperator{\cone}{cone}
+
+\title{Arithmetic Spectra of Connected Graphs\\
+       with Local Incidence Constraints}
+\author{Vicent Ribas Ripoll\\
+        \small Research Coordinator\\
+        \small Eurecat Centre Tecnol\`{o}gic de Catalunya}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We characterize the realization spectra of connected simple graphs subject to
+finite local incidence constraints. For arbitrary finite systems of vertex
+types, edge colours and admissible incidence profiles, we prove that the set of
+realizable profile histograms is effectively semilinear. The proof combines
+marked spanning-tree certificates with a protected switching lemma that
+eliminates loops and repeated edges while preserving local incidence counts.
+Consequently, these spectra have rational generating series, eventually
+quasipolynomial counting functions and asymptotic direction sets that are
+finite unions of rational polytopes.
+
+As an application, we determine the exact growth exponent of connected bond
+compositions for a nineteen-colour chemical alphabet under weighted valence
+constraints. The number of realizable compositions with $S$ edges is
+$\Theta(S^{16})$, compared with $\Theta(S^{18})$ unrestricted compositions.
+Thus, the realizable proportion decays quadratically. The exponent is
+established by an independent constructive argument.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A local constraint system prescribes, for each vertex of a graph, which
+combinations of incident edge colours are permitted. Such systems are
+ubiquitous: valence rules in chemistry, port constraints in network design,
+degree-and-neighbour conditions in random graph models. The question we address
+is global: which \emph{histograms} --- which vectors recording how many
+vertices carry each permitted local configuration --- are achieved by some
+\emph{connected} graph?
+
+\subsection*{The theorem}
+
+Our model is deliberately unrestricted. There is a finite set $T$ of vertex
+types, a finite set $E$ of edge colours each with a prescribed unordered pair
+of endpoint types, and for each type $t$ a finite set $Q_t$ of admissible
+incidence vectors indexed by $E$. Graphs are finite, nonempty, undirected and
+simple \emph{across all colours}: at most one edge between any pair of
+vertices, and no loops. Writing $h_{(t,q)}(G)$ for the number of vertices of
+type $t$ with incidence vector $q$, our main result
+(\cref{thm:main}) is that
+\[
+  S_Q \;=\; \bigl\{\, h(G) \;:\; G \text{ connected and admissible} \,\bigr\}
+\]
+is effectively semilinear. The maximum degree is whatever the finite profile
+set forces; no fixed numerical bound such as four is assumed. Positive integer
+bond weights with type-specific valence ceilings are the special case
+$Q_t = \{q : \sum_e w_e q_e \leq v_t\}$, and exact valences or arbitrary
+forbidden local combinations are equally covered.
+
+\subsection*{Relation to known results}
+
+\citet{KopczynskiTan15} proved that the spectra of two-variable first-order
+logic with counting are semilinear, and that the construction is effective.
+Their Corollary~9.1 gives semilinearity of the set of cardinality vectors of
+any finite family of unary predicates. Our admissibility conditions are all
+expressible in $C^2$ without difficulty: colour symmetry and irreflexivity,
+simplicity across colours, endpoint-type legality, and ``the profile of $x$
+lies in $Q_t$'' as a finite disjunction over $q \in Q_t$ of conjunctions of
+counting quantifiers $\exists^{=k} y\, E_c(x,y)$. Pinning a unary predicate
+$P_{(t,q)}$ to each profile by a universally quantified biconditional, their
+corollary yields:
+
+\begin{quote}
+\emph{the histogram set of admissible graphs, with connectivity dropped, is
+effectively semilinear.}
+\end{quote}
+
+\citet{BenediktKostylevTan24} extend the biregular-graph method to ultimately periodic counting and give existential Presburger descriptions of achievable cardinality vectors for classes defined by a $1$-type and a behaviour function.
+
+Connectivity is not expressible in $C^2$. Counting logic with trees and forests provides a way to express connectedness through a spanning tree \citep{CharatonikWitkowski16,CharatonikGuskovPrattHartmannWitkowski18}. The stated satisfiability and complexity results do not by themselves establish effective semilinearity of the connected histogram spectrum. Here we give a direct combinatorial proof of that property. We do not claim priority over possible consequences of the earlier logical constructions.
+
+The present paper supplies the connected case by elementary and self-contained
+means. The contribution is:
+\begin{enumerate}
+\item a switching lemma (\cref{thm:switching}) that repairs a multigraph to a
+  simple graph while preserving every vertex's per-colour incidence count
+  \emph{and} a designated protected subgraph, with an explicit threshold;
+\item a finite marked-tree certificate (\cref{sec:arith}) whose Parikh image,
+  after a Presburger projection, is exactly $S_Q$ --- equality, not a
+  relaxation;
+\item an explicit chemical corollary (\cref{sec:chem}) whose exponent is proved
+  by hand and does not depend on the general theorem.
+\end{enumerate}
+
+The switching lemma refines a classical device: \citet{Hakimi62} used a
+component-merging swap preserving a degree sequence, and the same move recurs
+throughout the degree-sequence literature. The addition is the \emph{protected}
+subgraph, which lets a spanning tree survive the repair and so delivers
+connectivity.
+
+Two further antecedents bear directly on the method. \citet{CibejLiMiklosNasirSrikanth23} study bounded-degree realizability with prescribed degree and neighbour-degree sequences using integer programming. Our model instead prescribes arbitrary finite sets of typed colour-incidence profiles and requires connected simple realizations. The Parikh-image step also has an arithmetic formulation in terms of production multiplicities and support reachability \citep{VermaSeidlSchwentick05,HagueJezLin24}. Our proof uses a tree automaton followed by Parikh's theorem.
+
+\subsection*{Organisation}
+
+\Cref{sec:model} fixes the model. \Cref{sec:switching} proves the protected
+switching lemma. \Cref{sec:arith} proves the main theorem.
+\Cref{sec:consequences} derives the arithmetic and geometric consequences.
+\Cref{sec:examples} works three explicit spectra, including one where an
+aggregate degree count is provably insufficient. \Cref{sec:chem} treats the
+chemical alphabet. \Cref{sec:discussion} states the limitations and
+\cref{sec:repro} documents the computational verification.
+
+\section{The model}\label{sec:model}
+
+\begin{definition}\label{def:model}
+A \emph{local constraint system} is a triple $(T, E, Q)$ where $T$ is a finite
+set of \emph{types}, $E$ is a finite set of \emph{colours}, each $e \in E$
+carrying an unordered pair $\{\tau_1(e), \tau_2(e)\}$ of endpoint types
+(possibly equal), and $Q = \{(t,q)\}$ assigns to each $t \in T$ a finite set
+$Q_t \subseteq \NN^E$ of \emph{profiles}, each supported only on colours
+incident to $t$. Write
+\[
+  \Delta \;=\; \max\bigl\{\, \textstyle\sum_{e} q_e \;:\; (t,q) \in Q \,\bigr\},
+\]
+with $\Delta = 0$ if $Q$ is empty.
+\end{definition}
+
+\begin{definition}\label{def:admissible}
+A graph $G$ is \emph{admissible} if it is finite, nonempty, undirected and
+simple across all colours --- at most one edge between any two vertices, and no
+loops --- each vertex $v$ carries a type $t(v) \in T$, each edge of colour $e$
+joins vertices whose types are $\{\tau_1(e), \tau_2(e)\}$, and the incidence
+vector $q(v) \in \NN^E$ counting edges of each colour at $v$ satisfies
+$q(v) \in Q_{t(v)}$. For $(t,q) \in Q$ put
+\[
+  h_{(t,q)}(G) \;=\; \#\{\, v \in V(G) \;:\; t(v) = t,\ q(v) = q \,\},
+\]
+and let $h(G) \in \NN^{Q}$ be the resulting \emph{histogram}.
+\end{definition}
+
+Note that the maximum degree of an admissible graph is at most $\Delta$, which
+is determined by the finite data and is not an extra hypothesis.
+
+\begin{definition}
+A set $S \subseteq \NN^m$ is \emph{linear} if $S = b + \sum_{i=1}^{k}\NN p_i$
+for some $b, p_i \in \NN^m$, and \emph{semilinear} if it is a finite union of
+linear sets. It is \emph{effectively} semilinear if such a presentation can be
+computed from the input. By \citet{GinsburgSpanier66} the semilinear sets are
+exactly the Presburger-definable ones.
+\end{definition}
+
+\begin{theorem}[Main]\label{thm:main}
+For every local constraint system $(T,E,Q)$ the set
+\[S_Q = \{h(G) : G \text{ connected admissible}\}\]
+is effectively semilinear.
+\end{theorem}
+
+Effectiveness here means that a semilinear presentation is computable from the
+finite alphabet and profile sets. It carries no claim about the size of that
+presentation or about efficient preprocessing; the construction below passes
+through a finite tree automaton and an effective Parikh-image construction.
+
+\begin{example}[Weighted valences]\label{ex:valence}
+Let each colour $e$ have a positive integer weight $w_e$ (a bond order) and
+each type $t$ a ceiling $v_t$. Taking
+\[Q_t = \{q \in \NN^E : \sum_e w_e q_e \leq v_t,\ q \text{ supported on colours incident to } t\}\]
+ gives a finite profile set, so \cref{thm:main} applies.
+Exact valences are the variant with equality.
+\end{example}
+
+\section{The protected switching lemma}\label{sec:switching}
+
+Throughout this section a \emph{typed multigraph} may carry loops and repeated
+pairs; a loop contributes $2$ to the incidence count of its vertex.
+
+\begin{theorem}[Protected switching]\label{thm:switching}
+Let $G$ be a typed multigraph of maximum incidence degree $\Delta$, and let
+$H \subseteq G$ be a subgraph on the same vertex set (isolated vertices
+allowed) that is simple \emph{across all colours} --- at most one edge in
+total between any unordered pair of vertices, counting all colours together,
+and no loops --- called the \emph{protected} edges. Put
+\[
+  K \;=\; \begin{cases} 2\Delta(\Delta-1)+1 & \Delta \geq 2,\\
+                        1 & \Delta \leq 1. \end{cases}
+\]
+Suppose every colour has either zero or at least $K$ unprotected edges. Then
+$G$ can be transformed into a simple graph $G'$ on the same vertex set such
+that $H \subseteq G'$ and every vertex has the same incidence count in each
+colour in $G'$ as in $G$.
+\end{theorem}
+
+\begin{proof}
+Define the potential
+\[
+  \Phi(G) \;=\; \#\{\text{loops}\} \;+\;
+    \sum_{\{u,v\},\, u \neq v} \max(m_{uv}-1,\,0),
+\]
+where $m_{uv}$ counts edges of \emph{all} colours between $u$ and $v$. Then
+$\Phi(G) = 0$ if and only if $G$ is simple.
+
+Suppose $\Phi(G) > 0$. Some edge is a loop or lies in a repeated pair. Since
+$H$ is simple it contains no loop, and a repeated pair cannot consist of two
+protected edges; hence we may choose an \emph{unprotected} edge $uv$ of some
+colour $c$ which is a loop or lies in a repeated pair.
+
+Let $W = N[u] \cup N[v]$, closed neighbourhoods taken over distinct neighbours
+in all colours. If $u \neq v$, the repeated pair consumes at least two
+incidences at each of $u$ and $v$, so $u$ has at most $\Delta - 2$ incidences
+to vertices other than $v$ and therefore $|N[u]| \leq \Delta$; likewise
+$|N[v]| \leq \Delta$. As $\{u,v\} \subseteq N[u] \cap N[v]$ we get
+$|W| \leq 2\Delta - 2$. If $u = v$, the loop consumes two incidences at $u$, so
+$|N[u]| \leq \Delta - 1$ and $|W| \leq \Delta - 1 \leq 2\Delta-2$.
+
+Every vertex of $W$ has at most $\Delta$ incidences, so at most
+$\Delta|W| \leq 2\Delta(\Delta-1) = K-1$ edges meet $W$. Colour $c$ has at
+least $K$ unprotected edges, so some unprotected edge $xy$ of colour $c$ has
+$x \notin W$ and $y \notin W$. The threshold is exactly what this count needs.
+(For $\Delta \leq 1$ neither a loop nor a repeated pair can occur, so
+$\Phi = 0$ and there is nothing to prove.)
+
+Orient $uv$ and $xy$ consistently with the endpoint types of $c$, so that $u,x$
+carry $\tau_1(c)$ and $v,y$ carry $\tau_2(c)$, and replace the two edges by
+$uy$ and $xv$, both of colour $c$. Every vertex keeps its incidence count in
+every colour. Since $x,y \notin W = N[u] \cup N[v]$, neither $uy$ nor
+$xv$ was already present, and neither is a loop.
+
+It remains to check that $\Phi$ strictly decreases. The unordered pairs
+$\{u,y\}$ and $\{x,v\}$ coincide only if $u = v$ and $x = y$: since
+$\{u,v\} \cap \{x,y\} = \emptyset$, equality of the two pairs forces
+$u = x$ or $u = v$, and the former is excluded, so $u = v$, and then $y = x$.
+In that case two loops are replaced by two parallel edges $ux$, and the
+potential loses $2$ for the loops and gains $1$, a net decrease of one.
+Otherwise the two new pairs are distinct and previously absent, so they create
+no defect, while removing the chosen defective edge decreases $\Phi$ by at
+least one. Protected edges are never
+moved, and the hypothesis on unprotected colour counts is preserved because the
+operation only relocates endpoints within colour $c$.
+
+Since $\Phi$ is a nonnegative integer that strictly decreases, the process
+terminates at a simple graph containing $H$.
+\end{proof}
+
+\begin{remark}[On the threshold]\label{rmk:threshold}
+The more conservative bound $2\Delta(\Delta+1)+1$ also works and is what a
+cruder count of $|W|$ gives. At $\Delta = 4$ the improved threshold is $25$
+rather than $41$. We make no optimality claim: the argument only needs
+\emph{some} finite threshold depending on $\Delta$ alone, and any such bound
+suffices for \cref{thm:main}, since the construction in \cref{sec:arith} treats
+colours below the threshold separately. The proof is valid for arbitrarily many
+colours, including distinct colours sharing endpoint types.
+\end{remark}
+
+\begin{remark}
+The switching operation is classical in degree-sequence realization problems,
+and the component-merging swap of \citet{Hakimi62} is the same move used for a
+different purpose. What \cref{thm:switching} adds is that defects are removed
+while preserving \emph{all} per-colour incidence counts and an arbitrary
+protected simple subgraph, under an explicit abundance hypothesis. The
+hypothesis is not decoration: a bounded-degree multigraphic sequence need not
+have a simple realization at all, as $(2,2)$ shows --- realized by a double
+edge, but no simple graph on two vertices has a vertex of degree two. It is the
+protection of $H$ that allows a spanning tree to be fixed in advance and
+survive the repair.
+\end{remark}
+
+\section{The arithmetic characterization}\label{sec:arith}
+
+Fix a local constraint system $(T,E,Q)$ and let $K$ be the threshold of
+\cref{thm:switching}.
+
+\subsection{Tree certificates}\label{sec:tree}
+
+Let $G$ be a connected admissible graph. Choose a rooted spanning tree $T_0$
+and an arbitrary order on the children of each vertex. Decorate each vertex $v$
+with:
+\begin{itemize}
+\item its type $t(v)$;
+\item its \emph{tree-incidence} vector $a(v) \in \NN^E$, counting the colours
+  of the tree edges at $v$;
+\item its \emph{residual-incidence} vector $b(v) = q(v) - a(v)$;
+\item the colour of the edge to its parent, or a root flag;
+\item a finite set of \emph{endpoint marks}, defined in \cref{sec:marks}.
+\end{itemize}
+The requirement $a(v) + b(v) \in Q_{t(v)}$ is a condition on the label alone.
+The label alphabet is finite, and a label determines the number of children,
+which is at most $\Delta$. Parent/child colour compatibility, root flags and
+exact tree-incidence counts are all conditions on a vertex together with its
+children.
+
+\subsection{Rare and abundant colours}\label{sec:marks}
+
+The difficulty is that the residual edges must be inserted without creating a
+loop or a repeated pair, and the switching lemma only repairs colours that have
+enough edges to move. We therefore split the colours.
+
+Enumerate all partitions of $E$ into a set $E_{\mathrm{rare}}$ and a set
+$E_{\mathrm{ab}}$. For each $e \in E_{\mathrm{rare}}$, enumerate its residual
+edge count $r_e \in \{0, 1, \dots, K-1\}$. For each such rare residual edge
+introduce two distinct \emph{marks}, one per endpoint, each recording the type
+of that endpoint. The total number of marks is at most $2(K-1)|E|$, a constant
+depending only on the input.
+
+Enumerate the partitions of the mark set into \emph{blocks}, a block being a
+set of marks that are to sit on one and the same vertex. Reject a partition if
+\begin{itemize}
+\item some rare edge has both of its marks in the same block (this would be a
+  loop), or
+\item two rare edges join the same unordered pair of blocks (this would be a
+  repeated pair, across colours as well as within one).
+\end{itemize}
+In the certificate each block must occur on exactly one vertex, and each vertex
+carries at most one block. A vertex carrying a block must have rare residual
+incidences exactly matching the marks in that block, and --- the converse,
+which is what makes the bookkeeping complete --- a vertex carrying no block
+must have $b_e(v) = 0$ for every rare colour $e$. Without this second
+condition a label could declare rare residual incidences that no mark ever
+realizes. Finally, require that no parent--child pair is also joined by a
+marked rare edge. Together these make
+$T_0$ together with all rare residual edges a simple graph.
+
+Each of the finitely many choices --- the partition of $E$, the counts $r_e$,
+and the partition into blocks --- gives one \emph{configuration}. The spectrum
+is the union over configurations, so it suffices to treat one.
+
+\subsection{A finite tree automaton}\label{sec:automaton}
+
+Fix a configuration. Define a bottom-up tree automaton whose states are pairs
+$s = (\lambda, B)$, where $\lambda$ is the label of the root of the subtree and
+$B$ is the set of mark blocks occurring in that subtree. A transition
+$\lambda(s_1,\dots,s_k) \to s$ with $s_i = (\lambda_i, B_i)$ and
+$s = (\lambda, B)$ is permitted exactly when all of the following hold.
+
+\begin{enumerate}
+\item \emph{Legality of $\lambda$.} Its type is some $t \in T$, its vectors
+  satisfy $a(\lambda) + b(\lambda) \in Q_t$, the types recorded by any marks it
+  carries agree with $t$, and its rare residual incidences equal those
+  prescribed by its block --- and are zero in every rare colour if it carries
+  no block.
+\item \emph{Flags.} Each $\lambda_i$ carries a parent-colour flag and not the
+  root flag. A parent-colour flag of colour $e$ consumes exactly one incidence
+  of colour $e$ at that vertex.
+\item \emph{Incidences.} For every colour $e$, the number of children $i$ whose
+  parent flag has colour $e$, plus one if $\lambda$ itself carries a
+  parent flag of colour $e$, equals $a_e(\lambda)$. The endpoint types of $e$
+  must match the types of $\lambda$ and $\lambda_i$ for each such child.
+\item \emph{Blocks.} The sets $B_1,\dots,B_k$ are pairwise disjoint and
+  disjoint from the block carried by $\lambda$, and $B$ is exactly their union
+  together with that block when present.
+\item \emph{No duplication.} No marked rare edge joins the block of $\lambda$
+  to the block of any $\lambda_i$.
+\end{enumerate}
+
+Zero-child transitions are included. For non-root leaves, condition~3
+reduces to $a_e(\lambda) = 1$ for the parent colour and $0$ elsewhere. A state
+is accepting when $\lambda$ carries the root flag and $B$ is the full block
+set; the singleton tree is accepted when its label carries the root flag, no
+parent flag, and $a(\lambda) = 0$.
+
+All these conditions are finite and decidable, so the automaton is effectively
+constructible. The label component of the state is what makes condition~5
+testable: adjacency between a vertex and its children is visible only if the
+state remembers the root's own block.
+
+Two induction claims follow, both on the structure of an accepted tree.
+First, by condition~4 the block sets of disjoint subtrees are disjoint and $B$
+accumulates exactly the blocks used, so at the root every block occurs exactly
+once; combined with acceptance, each block sits on exactly one vertex and each
+vertex carries at most one block. Second, the accepted tree together with the
+rare edges is simple across all colours: the tree itself is simple, two rare
+edges cannot join the same block pair by the configuration's rejection rules,
+no rare edge has both ends in one block, and condition~5 forbids a rare edge
+from duplicating a tree edge.
+
+\subsection{Parikh image}\label{sec:parikh}
+
+For each transition $\lambda(s_1,\dots,s_k) \to s$ introduce a context-free
+production
+\[
+  A_s \;\longrightarrow\; a_\lambda\, A_{s_1} \cdots A_{s_k},
+\]
+with a fresh start symbol choosing an accepting state, and one terminal
+$a_\lambda$ per vertex label. By induction on derivations the generated words
+are exactly the preorder serialisations of trees accepted by the automaton. A
+tree may admit several derivations, but we count vectors and not derivations,
+so ambiguity is irrelevant. By \citet{Parikh66} the set $Y$ of label histograms
+of accepted trees is effectively semilinear.
+
+\begin{remark}
+One may instead work directly with production multiplicities, using the
+characterization of which multisets of productions arise from a derivation
+tree: flow equations $Bx = e_{\mathrm{start}}$ together with the condition that
+every active left-hand nonterminal is reachable from the start symbol in the
+dependency graph of the support. See \citet{VermaSeidlSchwentick05} and the formulation in \citet[Lemma 3.3]{HagueJezLin24}. We use the automaton-plus-Parikh route above.
+
+\end{remark}
+
+\subsection{Residual balance and projection}\label{sec:balance}
+
+Let $y$ range over $Y$. The rare residual incidences are already pinned by the
+marks. For each abundant colour $e \in E_{\mathrm{ab}}$ with distinct endpoint
+types $\tau_1(e) = s \neq t = \tau_2(e)$, impose
+\[
+  \sum_{\lambda:\, \mathrm{type}(\lambda) = s} b_e(\lambda)\, y_\lambda
+  \;=\;
+  \sum_{\lambda:\, \mathrm{type}(\lambda) = t} b_e(\lambda)\, y_\lambda
+  \;=\; r_e, \qquad r_e \geq K,
+\]
+and for a homotypic abundant colour with $\tau_1(e) = \tau_2(e) = t$,
+\[
+  \sum_{\lambda:\, \mathrm{type}(\lambda) = t} b_e(\lambda)\, y_\lambda
+  \;=\; 2 r_e, \qquad r_e \geq K .
+\]
+These are Presburger conditions on $y$ and the auxiliary variables $r_e$.
+Finally project onto the histogram coordinates,
+\[
+  h_{(t,q)} \;=\;
+  \sum_{\lambda:\ \mathrm{type}(\lambda) = t,\ a(\lambda)+b(\lambda) = q}
+  y_\lambda .
+\]
+Semilinear sets are effectively closed under intersection with Presburger
+conditions, projection, and finite union \citep{GinsburgSpanier66}, so the
+union over configurations of the projected sets is an effectively semilinear
+set $\widehat{S}$.
+
+\subsection{Exactness}\label{sec:exact}
+
+\begin{proof}[Proof of \cref{thm:main}]
+We show $S_Q = \widehat{S}$.
+
+\emph{Necessity.} Let $G$ be connected and admissible. Choose a rooted spanning
+tree, which determines $a(v)$ and $b(v)$ at every vertex. Call a colour rare if
+it carries fewer than $K$ non-tree edges and abundant otherwise. Since $G$ is
+simple, the non-tree edges of rare colours induce no loop and no repeated pair
+and none duplicates a tree edge; assigning one block to each vertex carrying a
+rare non-tree endpoint produces a legal configuration. The decorated tree is
+accepted by the automaton of that configuration, and the residual balance
+equations hold with $r_e$ the number of non-tree edges of colour $e$. Hence
+$h(G) \in \widehat{S}$.
+
+\emph{Sufficiency.} Let $h \in \widehat{S}$, witnessed by a configuration and a
+label histogram $y \in Y$ satisfying the balance equations. By construction $y$
+is the label histogram of some tree $T_0$ accepted by the automaton. Realize
+$T_0$ as a rooted tree with the prescribed labels; it is simple and connected
+and spans its vertex set. Insert the rare residual edges as dictated by the
+marks: the block conditions guarantee that the result $H$ is simple and that
+$T_0 \subseteq H$.
+
+For each abundant colour, each vertex $v$ offers $b_e(v)$ residual stubs. The
+balance equations say exactly that the stubs of colour $e$ can be paired off
+respecting endpoint types: in the heterotypic case the two sides have equal
+cardinality $r_e$, and in the homotypic case the number of stubs is even.
+Match them arbitrarily. The result is a typed multigraph $G_1$ --- loops and
+repeated pairs are permitted at this stage --- in which every vertex has
+incidence vector $a(v) + b(v) = q(v) \in Q_{t(v)}$, so the maximum incidence
+degree is at most $\Delta$.
+
+Take $H$ as the protected subgraph. Every rare colour has zero unprotected
+edges, since its tree edges and its residual edges all lie in $H$; every
+abundant colour has $r_e \geq K$ unprotected edges. The hypothesis of
+\cref{thm:switching} holds, and applying it yields a simple graph $G'$ with the
+same per-colour incidence counts at every vertex, containing $H$ and hence the
+spanning tree $T_0$. Therefore $G'$ is connected, admissible, and
+$h(G') = h$.
+
+Both inclusions hold, so $S_Q = \widehat{S}$, which was constructed
+effectively.
+\end{proof}
+
+\begin{remark}
+The argument proves an equality of sets, not that a relaxation happens to be
+tight. The role of the rare/abundant split is exactly to isolate the colours
+too sparse for the switching lemma to repair and to handle them by explicit
+bookkeeping, at the cost of a constant number of extra configurations.
+\end{remark}
+
+\section{Consequences}\label{sec:consequences}
+
+\begin{corollary}\label{cor:counts}
+Let $\nu_t = \sum_q h_{(t,q)}$ be the number of vertices of type $t$ and
+$\alpha_e$ the number of edges of colour $e$, so that
+$2\alpha_e = \sum_{(t,q)} q_e\, h_{(t,q)}$. The joint spectrum of
+$(\nu, \alpha)$ over connected admissible graphs, and each of its projections,
+is effectively semilinear.
+\end{corollary}
+
+\begin{proof}
+Each $\nu_t$ is an integer linear function of $h$. The edge counts are not:
+the relation is $2\alpha_e = \sum_{(t,q)} q_e h_{(t,q)}$, so $\alpha_e$ is a
+half-integer combination. Instead regard the graph of the relation,
+$\{(h,\nu,\alpha) : \nu_t = \sum_q h_{(t,q)},\ 2\alpha_e = \sum_{(t,q)} q_e
+h_{(t,q)}\}$, as a Presburger set; intersect it with $S_Q \times \NN^{T} \times
+\NN^{E}$ and project onto the last two groups of coordinates. Semilinear sets
+are effectively closed under intersection with Presburger conditions and under
+projection \citep{GinsburgSpanier66}.
+\end{proof}
+
+\begin{corollary}\label{cor:gf}
+The characteristic multivariate generating series of $S_Q$, and of each of its
+projections, is rational.
+\end{corollary}
+
+\begin{proof}
+Immediate from semilinearity and the rational-generating-function theory for
+Presburger sets \citep{Woods15}. This applies to coordinate projections and, more generally, to images definable in Presburger arithmetic; in every case the series
+counts \emph{distinct output vectors}. The image must therefore be formed
+before counting, since a vector with several witnesses would otherwise be
+counted once per witness.
+\end{proof}
+
+\begin{corollary}\label{cor:quasi}
+For a projection of $S_Q$ to $\NN^m$, the counting function $R(S) = \#\{\alpha \in \text{projection} :
+|\alpha|_1 = S\}$ is eventually quasipolynomial of degree at most $m-1$.
+\end{corollary}
+
+\begin{proof}
+Specialise \cref{cor:gf} to total degree, for $m \geq 1$ so that the ambient
+space is positive-dimensional. The resulting univariate series is rational
+with denominator a product of factors $1-z^k$, and a univariate rational series
+in that denominator form has eventually quasipolynomial coefficients, with
+a period dividing the least common multiple of the $k$ \citep{Woods15}.
+The degree bound follows from $R(S) \leq \binom{S+m-1}{m-1}$.
+\end{proof}
+
+A global density statement does not follow: the ratio of $R(S)$ to a binomial
+has a rational limit within each residue class modulo the period, and a single
+limit exists only if those limits agree.
+
+\subsection{Recession cones and asymptotic directions}\label{sec:cones}
+
+Write $S_Q = \bigcup_j \bigl(b_j + \sum_i \NN p_{ji}\bigr)$.
+
+\begin{proposition}\label{prop:directions}
+The set of normalized accumulation directions of $S_Q$ along sequences whose
+norm tends to infinity is
+\[
+  \bigcup_j \Bigl\{\, u \in \cone(p_{ji}) \;:\; \|u\|_1 = 1 \,\Bigr\},
+\]
+omitting the cones of linear sets with no periods. Each piece is a rational
+polytope. The union need not be convex.
+\end{proposition}
+
+\begin{proof}
+Discard every zero period vector from the presentation, which changes no
+linear set, and discard every piece left with no periods, which is a single
+point contributing no accumulation direction.
+
+Normalize a sequence of witnesses by histogram size and pass to a subsequence
+lying in a single linear piece, say $h^{(k)} = b_j + \sum_i n^{(k)}_i p_{ji}$.
+The normalized vectors lie in the compact unit simplex, so a convergent
+subsequence exists. Every remaining $p_{ji}$ is nonzero, so
+$\sum_i n^{(k)}_i = O(\|h^{(k)}\|_1)$; dividing by $\|h^{(k)}\|_1$ and
+letting $k \to \infty$, the contribution of the fixed vector $b_j$ vanishes
+and the limit is a nonnegative combination of the $p_{ji}$, hence lies in
+$\cone(p_{ji})$.
+
+Conversely let $u$ be a rational point of the normalized section of
+$\cone(p_{ji})$. The system $u = \sum_i \lambda_i p_{ji}$ with
+$\lambda \geq 0$ is a rational linear system possessing a real solution, and
+a feasible rational linear system has a rational solution; fix one. Let $L$ be
+a positive integer clearing the denominators of the \emph{coefficients}
+$\lambda_i$ --- not merely those of the coordinates of $u$ --- so that
+$L\lambda_i \in \NN$ for every $i$. Then
+\[
+  b_j + kLu \;=\; b_j + \sum_i (k L \lambda_i)\, p_{ji}
+\]
+lies in the linear piece for every $k \in \NN$, and the normalized images
+converge to $u$. Rational points are dense in the section, and a diagonal
+argument supplies the real directions. Sections of rational cones by
+$\|u\|_1 = 1$ are rational polytopes.
+\end{proof}
+
+\begin{proposition}\label{prop:growth}
+Let $S \subseteq \NN^m$ be semilinear and \emph{infinite}, and let $d$ be the
+maximum dimension of its normalized direction polytopes. Then the cumulative
+counts $\#\{x \in S : \|x\|_1 \leq N\}$ are $\Theta(N^{d+1})$, and the maximum
+degree among the nonzero eventual residue-class quasipolynomials is $d$.
+\end{proposition}
+
+\begin{proof}
+For a single linear set the growth exponent equals the rank of the span of its
+period vectors: independent periods give the lower bound, and a lattice-point
+count in a bounded dilate gives the upper bound. Normalizing the cone reduces
+the dimension by one. Finite unions preserve the maximum exponent. By the same generating-series argument as in \cref{cor:quasi}, the exact-size counts are eventually quasipolynomial. If the maximum degree of their nonzero residue-class polynomials is $D$, summing over sizes up to $N$ gives $\Theta(N^{D+1})$: each nonzero polynomial has positive leading coefficient. Thus $D=d$.
+\end{proof}
+
+Directions alone do not determine densities. Lattice indices, translations,
+overlaps between pieces and residue classes all contribute to leading
+coefficients, and none of them is visible in the direction set.
+
+\begin{remark}[Viable seeds]\label{rmk:seeds}
+A profile may be essential while having limiting frequency zero. Take the
+degree-two profiles $\mathsf{P} = (2,0)$, $\mathsf{Q} = (0,2)$,
+$\mathsf{R} = (1,1)$ of
+\cref{ex:twocolour}. Cycles with histogram $(p,q,2)$ realize directions
+converging to every point of the segment between $\mathsf{P}$ and
+$\mathsf{Q}$; delete $\mathsf{R}$ from
+the alphabet and only the two endpoints remain. The support of a limiting
+direction vector is therefore not sufficient information: which affine seeds
+$b_j$ exist matters.
+\end{remark}
+
+\section{Three explicit spectra}\label{sec:examples}
+
+The first example is a control with a known answer. The second is a complete
+multi-colour spectrum in closed form. The third exhibits an obstruction that no
+aggregate degree or edge count can see, which is the point.
+
+\subsection{Subcubic control}\label{ex:subcubic}
+
+\begin{proposition}\label{prop:subcubic}
+Let $(a,b,c)$ count vertices of degree $1,2,3$ in an uncoloured graph, with
+$n = a+b+c \geq 5$. A connected simple realization exists if and only if
+\[
+  a \leq c + 2 \qquad\text{and}\qquad a + c \ \text{is even}.
+\]
+\end{proposition}
+
+\begin{proof}
+Necessity: $a + c \equiv a + 3c \equiv \sum_v \deg v \pmod 2$ is even by the
+handshake lemma, and a connected graph has $m \geq n-1$, which rearranges to
+$a \leq c+2$. Sufficiency: the sequence is positive with
+$\sum_v \deg v \geq 2(n-1)$, so by the Erd\H{o}s--Gallai conditions \citep{ErdosGallai60} together
+with the classical criterion of \citet{Hakimi62} --- a positive graphical
+sequence with $\sum_v d_v \geq 2(n-1)$ has a connected realization, the simple
+case being made explicit in \citet{McLaughlin15} --- a connected simple
+realization exists. It
+suffices to check Erd\H{o}s--Gallai at $k = 1,2,3$, the cases $k \geq 4$ being
+automatic for degrees at most three. At $k=1$ the right-hand side is $n-1\geq4$. At $k=2$, if at least three vertices have
+degree $\geq 2$ the right-hand side is at least $n+1$; otherwise the only
+problematic left-hand side $6$ requires two vertices of degree three, and
+parity forces an even number of leaves, hence $n \geq 6$. At $k=3$ the
+right-hand side is at least $n+3$, and $n=5$ with left-hand side $9$ fails only
+if both remaining degrees are $1$, which parity excludes.
+\end{proof}
+
+For $n < 5$ the realizable histograms are the nine listed in
+\cref{sec:repro}; all of them satisfy the stated criterion, so the criterion is
+necessary throughout and sufficient from $n = 5$.
+
+\subsection{Two-colour cycles}\label{ex:twocolour}
+
+\begin{proposition}\label{prop:twocolour}
+Let $E = \{\text{red}, \text{blue}\}$ over a single type, with profiles
+$\mathsf{P} = (2,0)$, $\mathsf{Q} = (0,2)$, $\mathsf{R} = (1,1)$ ---
+sans-serif to keep them apart from the profile assignment $Q$ and the counting
+function $R(S)$ of \cref{sec:chem} --- and let $(p,q,r)$ be the corresponding
+counts. The connected spectrum is exactly
+\[
+  \{(p,0,0) : p \geq 3\} \;\cup\; \{(0,q,0) : q \geq 3\} \;\cup\;
+  \{(p,q,2s) : s \geq 1,\ p + q + 2s \geq 3\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Every vertex has degree two, so a connected admissible graph is a cycle, and
+simplicity forces length at least three. Travelling round the cycle, the
+$\mathsf{R}$-vertices are exactly the colour transitions, so $r = 2s$ is
+even. If $s = 0$ the cycle is monochromatic, giving the first two families. If
+$s \geq 1$ the cycle splits into $s$ red arcs and $s$ blue arcs; the
+$\mathsf{P}$- and $\mathsf{Q}$-vertices are the interior vertices of the red
+and blue arcs respectively
+and may be distributed arbitrarily, subject only to the cycle having length
+$p + q + 2s \geq 3$.
+\end{proof}
+
+The normalized direction set is the entire two-dimensional simplex. Indeed,
+any normalized nonnegative triple can be approximated by integer counts with
+$r$ positive and even --- taking $r = 2$ when the limiting $\mathsf{R}$
+frequency is zero --- and the spectrum above supplies realizations. Removing
+the mixed profile $\mathsf{R}$ from the alphabet reduces the direction set to
+the two isolated points $(1,0,0)$ and $(0,1,0)$, since a connected
+degree-two graph over $\mathsf{P}$ and $\mathsf{Q}$ alone is a monochromatic
+cycle. This illustrates both nonconvexity and the role of vanishing-frequency
+connectors, which is the phenomenon of \cref{rmk:seeds}.
+
+\subsection{A capacity obstruction}\label{ex:capacity}
+
+Take the same two colours over one type with profiles
+\[
+  A = (3,0),\quad B = (1,0),\quad C = (0,1),\quad D = (1,1),
+\]
+and counts $(a,b,c,d)$. The profile compatibility graph is connected, and
+parity and global edge counts are satisfied by many vectors that are
+nonetheless unrealizable.
+
+\begin{proposition}\label{prop:capacity}
+In a connected admissible graph on more than two vertices, $c \leq d$.
+Consequently $(4k, k, 2k, k)$ is not realizable for any $k \geq 1$. For
+\emph{even} $k \geq 2$ it nevertheless satisfies both parity conditions and the
+edge-count inequality, and is therefore a counterexample to any criterion built
+from those alone. For odd $k$ the blue parity $c+d = 3k$ already fails, so the
+even restriction is needed for the counterexample and not for the
+non-realizability.
+\end{proposition}
+
+\begin{proof}
+A $C$-vertex has a single incident edge and that edge is blue. The only
+profiles with a blue incidence are $C$ and $D$. If a $C$-vertex were joined to
+a $C$-vertex, those two would form a component of size two. Hence on more than
+two vertices every $C$ is matched to a distinct $D$ by a blue edge, so $c \leq d$.
+\end{proof}
+
+\begin{proposition}\label{prop:capacity-exact}
+Delete the $C$-vertices and contract the blue $D$--$D$ edges. The resulting
+connected red multigraph has degree counts $(b+c,\ (d-c)/2,\ a)$ for degrees
+$1,2,3$. If this reduced size is at least five, the histogram $(a,b,c,d)$ is
+realizable if and only if
+\[
+  c \leq d, \qquad d - c \ \text{even}, \qquad a+b+c \ \text{even},
+  \qquad b + c \leq a + 2 .
+\]
+\end{proposition}
+
+\begin{proof}
+Necessity. $c \leq d$ is \cref{prop:capacity}, and $d-c$ is even because the
+blue edges not used by the $C$--$D$ matching pair up $D$-vertices. For the
+other two conditions we argue on the reduced object directly, since the
+contraction may create loops or parallel edges and \cref{prop:subcubic}
+concerns simple graphs. The reduced red multigraph is connected with
+\[
+  n' = a + b + c + \tfrac{d-c}{2}
+\]
+vertices and red degree sum $3a + (b+c) + 2\cdot\tfrac{d-c}{2} = 3a+b+d$.
+The handshake lemma makes $3a+b+d$ even, and since $c+d$ is even this is
+equivalent to $a+b+c$ being even. Connectedness gives
+$m' \geq n'-1$ with $m' = (3a+b+d)/2$, and
+\[
+  \tfrac{1}{2}(3a+b+d) \;\geq\; a+b+c+\tfrac{d-c}{2}-1
+\]
+rearranges to $b+c \leq a+2$. Both steps are valid for multigraphs.
+
+Sufficiency. Here, and only here, we use \cref{prop:subcubic}, which applies
+once $n' \geq 5$: realize the reduced degree counts $(b+c, (d-c)/2, a)$ by a
+connected \emph{simple} red graph. Expand each degree-two vertex into a
+$D$--$D$ blue pair, attaching its two incident red edges to the two distinct
+endpoints of that pair, and replace $c$ of the degree-one vertices by $D$--$C$
+pairs, attaching the single incident red edge to the $D$ end. Each expansion
+replaces one vertex by two and distributes the red edges to distinct
+endpoints, so no two vertices become doubly joined and the graph stays simple;
+every new vertex is reachable through its partner, so it stays connected.
+\end{proof}
+
+Reduced sizes below five are genuinely exceptional. Exhaustive enumeration over
+every nonzero histogram with at most six vertices finds ten satisfying the four
+conditions that are not realizable, namely
+\[
+  \begin{array}{l}
+  (0,0,0,2),\ (1,0,1,1),\ (1,1,0,0),\ (2,0,0,0),\ (2,0,0,2), \\
+  (2,0,2,2),\ (2,1,1,1),\ (2,2,0,0),\ (3,0,1,1),\ (3,1,0,0),
+  \end{array}
+\]
+every one of which has reduced size at most four, while every histogram of
+reduced size at least five in that range is realizable. A complete finite
+description would have to list the finitely many exceptional reduced sizes
+explicitly; \cref{thm:main} guarantees that the full spectrum is semilinear
+regardless.
+
+\subsection{Asymptotic density of the obstruction}\label{sec:density}
+
+The normalized direction polytope of the realizable set is
+\[
+  \mathcal{R} = \{a+b+c+d = 1,\ a,b,c,d \geq 0,\ c \leq d,\ b+c \leq a\},
+\]
+while the formal filter imposing only parity and the edge-count inequality has
+polytope $\mathcal{F}$ defined by dropping $c \leq d$.
+
+\begin{proposition}\label{prop:twothirds}
+The normalized volume ratio $\mathrm{vol}(\mathcal{R})/\mathrm{vol}(\mathcal{F})$
+is $2/3$. The asymptotic excluded fraction relative to the parity-and-edge-count
+filter is therefore $1/3$.
+\end{proposition}
+
+\begin{proof}
+We compute in common lattice coordinates rather than an intrinsic Euclidean
+volume. Put $u = a-b-c \geq 0$, a unimodular change of coordinates, and
+eliminate $u$ using $a+b+c+d=1$. The formal region becomes, in the coordinates
+$(b,c,d)$,
+\[
+  \mathcal{F}' \;=\; \{\, 2b+2c+d \leq 1,\ b,c,d \geq 0 \,\},
+\]
+and on the realizable region the further unimodular substitution
+$v = d-c \geq 0$ gives, in $(b,c,v)$,
+\[
+  \mathcal{R}' \;=\; \{\, 2b+3c+v \leq 1,\ b,c,v \geq 0 \,\}.
+\]
+A simplex $\{\sum_{i=1}^{3} w_i x_i \leq 1,\ x \geq 0\}$ has coordinate volume
+$1/(3!\,w_1w_2w_3)$, so $\mathrm{vol}(\mathcal{F}') = 1/(3!\cdot 4)$ and
+$\mathrm{vol}(\mathcal{R}') = 1/(3!\cdot 6)$. Both coordinate changes have
+determinant one, so the ratio in the original lattice is the same,
+\[
+  \frac{\mathrm{vol}(\mathcal{R})}{\mathrm{vol}(\mathcal{F})}
+  \;=\; \frac{4}{6} \;=\; \frac{2}{3}.
+\]
+In the original coordinates both regions carry the same two parity conditions,
+$3a+b+d$ even and $c+d$ even. At each fixed total size these define the same
+nonempty affine lattice coset --- for either parity of the total size --- so
+the coset has one common index and the same density in both polytopes, and
+does not bias the ratio. Boundary shifts by a constant and the bounded-size
+exceptions of \cref{prop:capacity-exact} do not affect leading terms.
+\end{proof}
+
+We emphasise that $1/3$ is the excluded fraction \emph{relative to a filter
+that already imposes parity and the edge-count bound}, not relative to all
+integer vectors.
+
+\section{The chemical composition space}\label{sec:chem}
+
+We now apply the framework to a concrete alphabet. The alphabet is that of
+Table~1 of \citet{Ribas26}, reproduced here in full so the computation can be
+checked.
+
+Atom types and weighted valence ceilings:
+$\mathrm{C}=4$, $\mathrm{N}=3$, $\mathrm{O}=2$, $\mathrm{S}=2$,
+$\mathrm{Cl}=1$. Bond colours, with the bond order as weight:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+single ($w=1$) & double ($w=2$) & triple ($w=3$) \\
+\midrule
+C--C, C--N, N--N, C--O, C--S & C=C, C=N, N=N, C=O & C$\equiv$C \\
+N--O, N--S, O--S, S--S, C--Cl & C=S, N=O, O=S, S=S & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+There are $10$ single, $8$ double and $1$ triple colour, so $m = 19$. Graphs
+are simple across colours, connected, and satisfy the weighted ceilings
+$\sum_e w_e q_e \leq v_t$ --- ceilings, not exact valences. No hydrogens,
+stereochemistry, charge, aromaticity, stability or synthetic accessibility are
+modelled.
+
+Throughout this section $S$ is the \emph{number of edges}, not the total bond
+order and not an assembly index. Let $R(S)$ be the number of distinct bond
+colour histograms --- compositions, not graphs --- realized by connected
+admissible graphs with $S$ edges, and let
+$F(S) = \binom{S+18}{18}$ count all formal histograms.
+
+\begin{theorem}\label{thm:chem}
+$R(S) = \Theta(S^{16})$ and $R(S)/F(S) = \Theta(S^{-2})$. The unrealizable
+fraction of formal compositions is therefore $1 - \Theta(S^{-2})$.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} A bond whose order saturates the valence of both endpoints
+forms a whole two-vertex component and so cannot occur in a connected graph
+with at least two edges. Checking the nineteen colours against the five
+ceilings, exactly two are of this kind: O=S and S=S, each of order two between
+atoms of ceiling two. Hence for $S \geq 2$ every realizable composition is
+supported on the remaining $17$ colours, so
+$R(S) \leq \binom{S+16}{16}$, and
+\[
+  \frac{R(S)}{F(S)} \;\leq\; \frac{\binom{S+16}{16}}{\binom{S+18}{18}}
+  \;=\; \frac{306}{(S+18)(S+17)} .
+\]
+
+\emph{Lower bound.} Fix a carbon chain of $L$ vertices. For each of the $16$
+allowed colours other than C--C we define a two-vertex fragment carrying that
+bond, attached to a fresh chain carbon by a single connector bond, choosing the
+attachment endpoint so that it retains a free valence unit:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+fragment colour & attachment endpoint & connector \\
+\midrule
+C--N, C--O, C--S, C--Cl, C=C, C=N, C=O, C=S, C$\equiv$C & C & C--C \\
+N--N, N--O, N--S, N=N, N=O & N & C--N \\
+O--S & O & C--O \\
+S--S & S & C--S \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each attachment endpoint has at least one free valence unit after its fragment
+bond, and a chain carbon carries at most two chain bonds plus one connector, so
+all ceilings hold. Fragments use fresh vertices, so the graph is simple and
+connected.
+
+For fragment colour $i$ write $g_i = e_i + e_{\mathrm{conn}(i)}$. Order the
+coordinates C--C, C--N, C--O, C--S and then the remaining colours. Every
+connector lies strictly before its own fragment colour, so the matrix with rows
+$e_{\mathrm{CC}}, g_1, \dots, g_{16}$ is lower triangular with unit diagonal
+and therefore unimodular; in particular these $17$ vectors are linearly
+independent.
+
+Given $k_i \geq 0$ with
+$\kappa = \sum_i k_i \leq \lfloor (S+1)/3 \rfloor$, take $L = S + 1 - 2\kappa$
+(we write $\kappa$, not $K$, which is the switching threshold of
+\cref{sec:switching}). Distinct chain attachment positions require
+$L \geq \kappa$, which is exactly $3\kappa \leq S+1$, and a nonempty chain
+requires $L \geq 1$, which for $S \geq 2$ follows from the first. The graph
+then has $(L-1) + 2\kappa = S$ edges. Its composition is
+\[
+  (S - 2\kappa)\, e_{\mathrm{CC}} \;+\; \sum_i k_i g_i
+  \;=\; S\,e_{\mathrm{CC}} \;+\; \sum_i k_i\,(g_i - 2 e_{\mathrm{CC}}).
+\]
+If $\sum_i c_i (g_i - 2e_{\mathrm{CC}}) = 0$ then
+$\sum_i c_i g_i - 2(\sum_i c_i) e_{\mathrm{CC}} = 0$, and independence of
+$\{e_{\mathrm{CC}}, g_1,\dots,g_{16}\}$ forces every $c_i = 0$. So the map
+$k \mapsto$ composition is injective at fixed $S$, giving for $S \geq 2$
+\[
+  \binom{\lfloor (S+1)/3\rfloor + 16}{16} \;\leq\; R(S)
+  \;\leq\; \binom{S+16}{16},
+\]
+and the left-hand side is $\Omega(S^{16})$. Combining the two bounds gives
+$R(S) = \Theta(S^{16})$, and since $F(S) = \Theta(S^{18})$ the ratio is
+$\Theta(S^{-2})$.
+\end{proof}
+
+\begin{corollary}\label{cor:chemquasi}
+$R(S)$ is eventually quasipolynomial, and every residue-class polynomial has
+degree exactly $16$ with positive leading coefficient.
+\end{corollary}
+
+\begin{proof}
+Quasipolynomiality is \cref{cor:quasi}. The lower bound of \cref{thm:chem}
+holds for every sufficiently large $S$, hence in every residue class, which
+pins the degree and the sign of the leading coefficient.
+\end{proof}
+
+The exact coefficients and the period are not determined here, and computing
+them for this alphabet is a substantial separate computation that the exponent
+does not require.
+
+\begin{remark}[Relation to the aggregate filter]\label{rmk:oldfilter}
+\citet{Ribas26} used the aggregate filter
+\[
+  F_{\mathrm{val}}(S) \;=\;
+  \#\Bigl\{\, \alpha\in\NN^{19} : \textstyle\sum_e\alpha_e=S,\quad \sum_t \lceil d_t(\alpha)/v_t \rceil
+  \leq S+1 \,\Bigr\},
+\]
+which contains every connected realizable composition. It has
+$\Theta(S^{18})$ points: the all-C--C direction satisfies the relaxed
+inequality strictly, so a full-dimensional rational neighbourhood inside the
+simplex satisfies it with a uniform margin, and the bounded ceiling error is
+negligible for large $S$. Consequently $R(S)/F_{\mathrm{val}}(S) =
+\Theta(S^{-2})$ as well. This corrects the interpretation of the $94.1\%$
+figure reported there: that number is a volume ratio for the aggregate filter
+and is not the asymptotic unrealizability fraction, which tends to $1$. The
+present paper makes no claim about the assembly-index results of that preprint,
+which concern a different question and are not revisited here.
+\end{remark}
+
+\begin{remark}[Cut inequalities]
+For a proper subset $W$ of present profiles, contracting everything outside $W$
+shows that the number of edges incident to $W$ is at least $\sum_{q \in W} h_q$,
+and globally that the edge count is at least the vertex count minus one. These
+inequalities are necessary. We do not prove them sufficient and do not assume
+it anywhere; \cref{thm:main} does not depend on any such description.
+\end{remark}
+
+\section{Discussion and limitations}\label{sec:discussion}
+
+The theorem characterizes realizable histograms rather than isomorphism classes of graphs; the fibres over a histogram may be large.
+Effectiveness does not mean practicality: the automaton of
+\cref{sec:automaton} tracks subsets of the mark blocks, the number of
+configurations in \cref{sec:marks} grows quickly with the threshold $K$, and we
+claim no compact intrinsic description of $S_Q$ by cuts or by any other
+polynomially sized certificate. For a fixed system, membership of a query given
+in binary can be decided in polynomial time by quantifier elimination on the
+precomputed Presburger description, but this is not a uniform bound and says
+nothing about the cost of the preprocessing.
+
+We claim no normality or saturation property for the associated semigroups, no
+optimality for the switching threshold, and no enumeration of realizing graphs.
+
+The chemical application concerns
+simple edge-coloured graph combinatorics under valence ceilings, with no hydrogens, no
+stereochemistry, no charge, no aromaticity, no stability and no synthetic
+accessibility. A composition counted by $R(S)$ is a composition for which
+\emph{some} connected graph exists within those ceilings, which is a far weaker
+statement than the existence of a molecule.
+
+The tree automaton, Parikh-image construction and Presburger projection are effective theoretical constructions; the computational checks in \cref{sec:repro} cover the graph reconstruction and the explicit examples.
+
+\section{Computational verification}\label{sec:repro}
+
+All computations reported here are reproduced by scripts in the repository.
+The constructions are checked against a brute-force oracle that enumerates
+graphs directly and implements none of the machinery under test; the one
+routine it shares with the certificate builder is the admissibility check,
+which is flagged below where it matters. Running
+\begin{center}
+\texttt{bash run\_all.sh}
+\end{center}
+regenerates the logs; it is a bash script and must be invoked with
+\texttt{bash}. The environment used was Python 3.10.12 with
+\texttt{sympy}~1.14 and \texttt{numpy}~1.26; no other dependency is required.
+The code, data and logs are at
+\begin{center}
+\url{https://github.com/graonet/connected-spectra}
+\end{center}
+and the version accompanying this paper is release \texttt{v1.0}. The checks
+are:
+
+\begin{itemize}
+\item \textbf{Exact spectra.} \Cref{prop:subcubic} and
+  \cref{prop:twocolour} are verified in both directions against exhaustive
+  enumeration of labelled graphs, up to seven and six vertices respectively.
+  The nine realizable subcubic histograms with $n<5$ are
+  $(0,0,4)$, $(0,2,2)$, $(0,3,0)$, $(0,4,0)$, $(1,2,1)$, $(2,0,0)$, $(2,1,0)$,
+  $(2,2,0)$, $(3,0,1)$.
+\item \textbf{Capacity obstruction.} The four conditions of
+  \cref{prop:capacity-exact} hold for every enumerated histogram on more than
+  two vertices; on at most two vertices the three conditions other than
+  $c \leq d$ still hold, and $(0,0,2,0)$ --- two vertices joined by a blue
+  edge --- is the only enumerated violation of $c \leq d$, consistent with the
+  hypothesis of \cref{prop:capacity}. The ten exceptions listed in
+  \cref{ex:capacity} are exactly the histograms meeting the four conditions but
+  not realizable in that range; all have reduced size at most four, and every
+  histogram of reduced size at least five in range is realizable. The family
+  $(4k,k,2k,k)$ lies far beyond enumeration, so its non-realizability is tested
+  as the composition of two testable facts: that $c \leq d$ is necessary on
+  more than two vertices, and that the family violates $c \leq d$ for every
+  $k \leq 39$ while passing both parities and the edge-count bound exactly when
+  $k$ is even.
+\item \textbf{Switching lemma.} Randomized stress tests over two seeds ran
+  $697$ typed instances with $3\,759$ swaps, $\Delta$ ranging over $2$ to $8$
+  and one to three colours; a further $303$ attempted instances were discarded
+  because the random builder could not meet the abundance hypothesis within its
+  capacity budget, and are counted rather than dropped silently. In every
+  instance the result was simple, every protected edge was unmoved, every
+  vertex's per-colour incidence count was preserved, and every edge still ran
+  from its first endpoint type to its second --- the last check exercising the
+  orientation step of the proof. Targeted cases cover two loops of the same
+  colour (the only case in which the two new pairs coincide), cross-colour
+  parallel pairs, a protected edge duplicated by an unprotected one, exactly
+  $K$ unprotected edges on instances whose maximum incidence degree really is
+  $\Delta$ for $\Delta = 2,3,4$, and $\Delta \leq 1$.
+\item \textbf{Certificate against oracle.} For six local constraint systems ---
+  including heterotypic colours, two distinct colours with identical endpoint
+  types, and a zero-degree profile --- the constructive route of
+  \cref{sec:exact} (tree, stub matching, switching) produces a witness for
+  every histogram found by direct enumeration, for all graphs up to five
+  vertices. The oracle enumerates \emph{labelled} graphs --- every assignment
+  of colours to the $\binom{n}{2}$ vertex pairs and every typing, for each
+  $n \leq 5$ --- and collects the set of histograms, so no isomorphism
+  reduction is performed or needed. The numbers of distinct connected
+  histograms found, by system, are $18$, $12$, $7$, $7$, $39$ and $8$, and the
+  certificate matches each. This is the completeness direction and it is the informative one.
+  Soundness holds by construction rather than by test: the builder returns a
+  witness only after checking it against the enumeration model's own
+  admissibility routine, so it cannot report a histogram the oracle rejects.
+  The oracle enumerates graphs and knows nothing of trees, switching or Parikh;
+  it is independent of the construction in everything except that shared final
+  check.
+\item \textbf{Chemistry.} The alphabet is checked to have $19$ colours with the
+  stated order distribution; O=S and S=S are confirmed to be the only colours
+  saturating both endpoints; every fragment is checked against its valence
+  ceilings; the $17 \times 17$ generator matrix is confirmed unimodular by
+  exact symbolic computation; $192$ explicitly constructed graphs are verified
+  simple, connected, within valence, with exactly $S$ edges and the predicted
+  composition, with every one of the sixteen fragments --- including the triple
+  bond and all six non-excluded doubles, where the valence budget is tightest
+  --- actually appearing; the sixteen fragments split as nine single, six
+  double and one triple, the eight doubles of the alphabet less the two
+  forbidden ones; the improved bound $\kappa \leq \lfloor (S+1)/3 \rfloor$ is
+  checked to be feasible with $\kappa+1$ infeasible for every $S$ from $2$ to
+  $499$, with graphs built at the boundary value of $\kappa$; and the growth
+  exponents $16$, $16$, $18$ are confirmed against their first-order
+  finite-size corrections.
+\item \textbf{Density.} \Cref{prop:twothirds} is confirmed by three routes:
+  the unimodular substitution, with the slice weights derived symbolically from
+  the polytope definitions rather than written down; direct lattice-point
+  counting under the parity constraints, the ratio reaching $0.6698$ at total
+  size $640$ against the predicted $2/3$; and the same count with parity
+  dropped, which converges to the same limit. The parity cosets are separately
+  verified to have equal density on both polytopes.
+\item \textbf{Not verified computationally.} The tree automaton of
+  \cref{sec:automaton}, the Parikh step of \cref{sec:parikh} and the Presburger
+  projection of \cref{sec:balance} are not implemented. The certificate tests
+  above exercise the \emph{constructive} content of \cref{sec:exact} --- the
+  tree, the stub matching and the switching --- by searching for a decorated
+  tree directly rather than by running the automaton. An independent
+  implementation of the automaton and the projection would be a worthwhile
+  further check, and we have not made one.
+\end{itemize}
+
+The earlier randomized switching figures and small-graph tables reported in
+preparatory notes for this work were not carried over; everything above was
+recomputed.
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}
+
+\bibitem[Benedikt et~al.(2024)Benedikt, Kostylev, and Tan]{BenediktKostylevTan24}
+M.~Benedikt, E.~V. Kostylev, and T.~Tan.
+\newblock Two variable logic with ultimately periodic counting.
+\newblock \emph{SIAM Journal on Computing}, 53(4):884--968, 2024.
+\newblock \doi{10.1137/22M1504792}.
+
+\bibitem[Charatonik et~al.(2018)Charatonik, Guskov, Pratt-Hartmann, and
+  Witkowski]{CharatonikGuskovPrattHartmannWitkowski18}
+W.~Charatonik, Y.~Guskov, I.~Pratt-Hartmann, and P.~Witkowski.
+\newblock Two-variable first-order logic with counting in forests.
+\newblock In \emph{LPAR-22}, volume~57 of \emph{EPiC Series in Computing},
+  pages 214--232, 2018.
+\newblock \doi{10.29007/24fm}.
+
+\bibitem[Charatonik and Witkowski(2016)]{CharatonikWitkowski16}
+W.~Charatonik and P.~Witkowski.
+\newblock Two-variable logic with counting and trees.
+\newblock \emph{ACM Transactions on Computational Logic}, 17(4):31:1--31:27,
+  2016.
+\newblock \doi{10.1145/2983622}.
+
+\bibitem[{\v C}ibej et~al.(2023){\v C}ibej, Li, Mikl{\'o}s, Nasir, and
+  Srikanth]{CibejLiMiklosNasirSrikanth23}
+U.~{\v C}ibej, A.~Li, I.~Mikl{\'o}s, S.~Nasir, and V.~Srikanth.
+\newblock Constructing bounded degree graphs with prescribed degree and
+  neighbor degree sequences.
+\newblock \emph{Discrete Applied Mathematics}, 332:47--61, 2023.
+\newblock \doi{10.1016/j.dam.2023.02.004}.
+
+\bibitem[Erd\H{o}s and Gallai(1960)]{ErdosGallai60}
+P.~Erd\H{o}s and T.~Gallai.
+\newblock Gr\'afok el\H{o}\'irt foksz\'am\'u pontokkal.
+\newblock \emph{Matematikai Lapok}, 11:264--274, 1960.
+
+\bibitem[Ginsburg and Spanier(1966)]{GinsburgSpanier66}
+S.~Ginsburg and E.~H. Spanier.
+\newblock Semigroups, Presburger formulas, and languages.
+\newblock \emph{Pacific Journal of Mathematics}, 16(2):285--296, 1966.
+\newblock \doi{10.2140/pjm.1966.16.285}.
+
+\bibitem[Hague et~al.(2024)Hague, Je{\.z}, and Lin]{HagueJezLin24}
+M.~Hague, A.~Je{\.z}, and A.~W. Lin.
+\newblock Parikh's theorem made symbolic.
+\newblock \emph{Proceedings of the ACM on Programming Languages}, 8(POPL):
+  1945--1977, 2024.
+\newblock \doi{10.1145/3632907}.
+
+\bibitem[Hakimi(1962)]{Hakimi62}
+S.~L. Hakimi.
+\newblock On realizability of a set of integers as degrees of the vertices of a
+  linear graph. I.
+\newblock \emph{Journal of the Society for Industrial and Applied Mathematics},
+  10(3):496--506, 1962.
+\newblock \doi{10.1137/0110037}.
+
+\bibitem[Kopczy{\'n}ski and Tan(2015)]{KopczynskiTan15}
+E.~Kopczy{\'n}ski and T.~Tan.
+\newblock Regular graphs and the spectra of two-variable logic with counting.
+\newblock \emph{SIAM Journal on Computing}, 44(3):786--818, 2015.
+\newblock \doi{10.1137/130943625}.
+
+\bibitem[McLaughlin(2015)]{McLaughlin15}
+J.~McLaughlin.
+\newblock On connected degree sequences.
+\newblock arXiv:1511.09321, 2015.
+
+\bibitem[Parikh(1966)]{Parikh66}
+R.~J. Parikh.
+\newblock On context-free languages.
+\newblock \emph{Journal of the ACM}, 13(4):570--581, 1966.
+\newblock \doi{10.1145/321356.321364}.
+
+\bibitem[Ribas Ripoll(2026)]{Ribas26}
+V.~Ribas Ripoll.
+\newblock Zombie compositions in assembly algebras and an upper bound on the
+  size of chemical space.
+\newblock arXiv:2606.21363v3, 2026.
+
+\bibitem[Verma et~al.(2005)Verma, Seidl, and
+  Schwentick]{VermaSeidlSchwentick05}
+K.~N. Verma, H.~Seidl, and T.~Schwentick.
+\newblock On the complexity of equational Horn clauses.
+\newblock In \emph{CADE-20}, volume 3632 of \emph{LNCS}, pages 337--352.
+  Springer, 2005.
+\newblock \doi{10.1007/11532231\_25}.
+
+\bibitem[Woods(2015)]{Woods15}
+K.~Woods.
+\newblock Presburger arithmetic, rational generating functions, and
+  quasi-polynomials.
+\newblock \emph{The Journal of Symbolic Logic}, 80(2):433--449, 2015.
+\newblock \doi{10.1017/jsl.2015.4}.
+
+\end{thebibliography}
+
+\end{document}

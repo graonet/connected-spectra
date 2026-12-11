@@ -1,0 +1,13 @@
+# Lake build artefacts and vendored Mathlib — multi-gigabyte, never committed.
+# Rebuild with:  lake exe cache get && lake build
+/.lake/
+/build/
+/lake-packages/
+*.olean
+*.ilean
+*.trace
+
+# transient build output (axioms.txt keeps the part worth keeping)
+build.log
+lean_errors.log
+.DS_Store

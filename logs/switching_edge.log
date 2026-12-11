@@ -1,0 +1,15 @@
+protected switching lemma, targeted edge cases
+--------------------------------------------------------------
+  two loops of the same colour                                 OK
+  cross-colour parallel pair                                   OK
+  protected edge duplicated by an unprotected one              OK
+  exactly K unprotected edges, max degree really Delta (2,3,4) OK
+  Delta <= 1 needs no repair                                   OK
+  all edges protected and H simple                             OK
+
+randomized stress, second seed
+--------------------------------------------------------------
+  instances 273 (discarded 127), swaps 1514, by Delta {2: 45, 3: 25, 4: 41, 5: 47, 6: 35, 7: 40, 8: 40}
+
+==============================================================
+All edge cases pass.

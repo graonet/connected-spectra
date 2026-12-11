@@ -1,0 +1,12 @@
+protected switching lemma, randomized stress test
+thresholds K(Delta): {1: 1, 2: 5, 3: 13, 4: 25, 5: 41, 6: 61, 7: 85, 8: 113}
+
+instances attempted: 600
+instances run      : 424
+instances discarded: 176  (builder could not meet the hypothesis)
+total swaps        : 2245
+instances by Delta : {2: 55, 3: 62, 4: 57, 5: 66, 6: 62, 7: 52, 8: 70}
+
+every instance ended simple, with protected edges intact,
+every vertex's per-colour incidence count preserved, and every
+edge still oriented from its tau_1 type to its tau_2 type.

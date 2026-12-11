@@ -1,0 +1,43 @@
+
+14.1  subcubic connected realizability  (degrees 1,2,3)
+-------------------------------------------------------
+  enumerated connected histograms with n <= 7 : 43
+  necessity: every enumerated histogram with n>=5 satisfies it   OK
+  sufficiency: every (a,b,c) with n>=5 meeting it is realized    OK
+  n<5 exceptions, enumerated explicitly: [(0, 0, 4), (0, 2, 2), (0, 3, 0), (0, 4, 0), (1, 2, 1), (2, 0, 0), (2, 1, 0), (2, 2, 0), (3, 0, 1)]
+  of those, violating the n>=5 criterion: []
+
+14.2  two-colour cycles: P=(2,0), Q=(0,2), R=(1,1)
+--------------------------------------------------
+  profile order: [('v', (2, 0)), ('v', (0, 2)), ('v', (1, 1))]
+  enumerated connected histograms with n <= 6 : 29
+  necessity: every enumerated histogram satisfies the criterion  OK
+  sufficiency: every (p,q,r) meeting the criterion is realized   OK
+
+14.3  capacity obstruction: A=(3,0), B=(1,0), C=(0,1), D=(1,1)
+--------------------------------------------------------------
+  profile order: [('v', (3, 0)), ('v', (1, 0)), ('v', (0, 1)), ('v', (1, 1))]
+  enumerated connected histograms with n <= 6 : 27
+  necessity on n>2 of c<=d, d-c even, a+b+c even, b+c<=a+2       OK
+  on n<=2 the other three conditions still hold                  OK
+  enumerated histograms on n<=2 violating c<=d: [(0, 0, 2, 0)]
+  (4k,k,2k,k) violates c<=d for every k in 1..39                 OK
+  for EVEN k it passes both parities and the edge-count bound    OK
+  for ODD k the blue parity c+d=3k fails, so the family is a counterexample only for even k OK
+  sufficiency at reduced size >= 5 (the stated claim)            OK
+  exception list below reduced size 5 is exactly as published (10 of them) OK
+  every exception has reduced size <= 4                          OK
+  exceptions (claimed by the criterion, not realizable):
+     (a,b,c,d)=(0, 0, 0, 2)  n=2  reduced=1
+     (a,b,c,d)=(1, 0, 1, 1)  n=3  reduced=2
+     (a,b,c,d)=(1, 1, 0, 0)  n=2  reduced=2
+     (a,b,c,d)=(2, 0, 0, 0)  n=2  reduced=2
+     (a,b,c,d)=(2, 0, 0, 2)  n=4  reduced=3
+     (a,b,c,d)=(2, 0, 2, 2)  n=6  reduced=4
+     (a,b,c,d)=(2, 1, 1, 1)  n=5  reduced=4
+     (a,b,c,d)=(2, 2, 0, 0)  n=4  reduced=4
+     (a,b,c,d)=(3, 0, 1, 1)  n=5  reduced=4
+     (a,b,c,d)=(3, 1, 0, 0)  n=4  reduced=4
+
+======================================================================
+All example spectra agree with brute-force enumeration.

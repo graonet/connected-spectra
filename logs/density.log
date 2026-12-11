@@ -1,0 +1,42 @@
+Section 14.3: asymptotic density of the realizable cone
+==================================================================
+
+(1) unimodular substitution, derived symbolically
+------------------------------------------------------------------
+  derived formal slice      weights (1, 2, 2, 1)  (a = u+b+c)
+  derived realizable slice  weights (1, 2, 3, 1)  (d = v+c)
+  the a = u+b+c substitution is unimodular                       OK
+  the d = v+c substitution is unimodular                         OK
+  weight products: formal 4, realizable 6
+  derived volume ratio is 2/3                                    OK
+
+(2) direct lattice-point counting
+------------------------------------------------------------------
+      N      formal   realizable      ratio
+     40         946          672   0.710359
+     80        6391         4410   0.690033
+    160       46781        31752   0.678737
+    320      357561       240570   0.672808
+    640     2795121      1872072   0.669764
+
+  predicted limit 2/3 = 0.666667
+  counted ratio converges to 2/3 (|err| < 0.01 at N=640)         OK
+  excluded fraction converges to 1/3                             OK
+
+(2b) lattice-point ratio with NO parity constraint
+------------------------------------------------------------------
+      N      formal   realizable      ratio
+     80       23821        16163   0.678519
+    160      180441       121392   0.672752
+    320     1404081       940383   0.669750
+    640    11076961      7401832   0.668219
+  parity-free ratio also converges to 2/3                        OK
+
+(3) the parity cosets have equal density on both polytopes
+------------------------------------------------------------------
+  N=320  formal parity share 0.254658   realizable parity share 0.255821
+  N=640  formal parity share 0.252336   realizable parity share 0.252920
+  parity shares agree, so parity does not bias the ratio         OK
+
+==================================================================
+The 2/3 volume ratio and the 1/3 excluded fraction are confirmed.

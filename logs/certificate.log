@@ -1,0 +1,62 @@
+certificate construction vs brute-force oracle (n <= 5)
+==============================================================
+
+two-colour degree two (14.2)
+----------------------------
+  profiles: [('v', (2, 0)), ('v', (0, 2)), ('v', (1, 1))]
+  oracle: 18 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 3^10 colourings x 1^5 typings at n=5)
+  certificate: 18 histograms
+  AGREE
+
+capacity obstruction (14.3)
+---------------------------
+  profiles: [('v', (3, 0)), ('v', (1, 0)), ('v', (0, 1)), ('v', (1, 1))]
+  oracle: 12 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 3^10 colourings x 1^5 typings at n=5)
+  certificate: 12 histograms
+  AGREE
+
+heterotypic single colour
+-------------------------
+  profiles: [('s', (1,)), ('s', (2,)), ('t', (1,)), ('t', (2,))]
+  oracle: 7 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 2^10 colourings x 2^5 typings at n=5)
+  certificate: 7 histograms
+  AGREE
+
+heterotypic two colours
+-----------------------
+  profiles: [('s', (1, 0)), ('s', (0, 1)), ('s', (1, 1)), ('s', (2, 0)), ('t', (1, 0)), ('t', (2, 0))]
+  oracle: 7 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 3^10 colourings x 2^5 typings at n=5)
+  certificate: 7 histograms
+  AGREE
+
+parallel colours, same endpoints
+--------------------------------
+  profiles: [('v', (1, 0)), ('v', (0, 1)), ('v', (1, 1)), ('v', (2, 0)), ('v', (0, 2))]
+  oracle: 39 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 3^10 colourings x 1^5 typings at n=5)
+  certificate: 39 histograms
+  AGREE
+
+zero-degree profile present
+---------------------------
+  profiles: [('v', (0,)), ('v', (1,)), ('v', (2,))]
+  oracle: 8 distinct connected histograms with n <= 5
+          (labelled enumeration; up to 2^10 colourings x 1^5 typings at n=5)
+  certificate: 8 histograms
+  AGREE
+
+==============================================================
+per-system summary (n <= 5, labelled enumeration)
+  system                             profiles   oracle     cert
+  two-colour degree two (14.2)              3       18       18
+  capacity obstruction (14.3)               4       12       12
+  heterotypic single colour                 4        7        7
+  heterotypic two colours                   6        7        7
+  parallel colours, same endpoints          5       39       39
+  zero-degree profile present               3        8        8
+==============================================================
+Certificate and oracle agree on every model tested.

@@ -1,16 +1,17 @@
 __pycache__/
 *.py[cod]
 
-# LaTeX build artefacts
-*.aux
-*.log
-*.out
-*.toc
-*.synctex.gz
-*.fls
-*.fdb_latexmk
+# LaTeX build artefacts (the compiled PDF is tracked deliberately)
+manuscript/*.aux
+manuscript/*.log
+manuscript/*.out
+manuscript/*.toc
+manuscript/*.synctex.gz
+manuscript/*.fls
+manuscript/*.fdb_latexmk
 
-# the compiled PDF IS part of the record and is tracked deliberately
-!manuscript/connected_spectra.pdf
+# scratch, not evidence
+logs/_probe.txt
+logs/certificate_n5.log
 
 .DS_Store
