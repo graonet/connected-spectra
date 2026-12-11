@@ -81,13 +81,8 @@ cite it.
 
 ## Open gates
 
-1. The full text of Charatonik and Witkowski (ACM ToCL 2016) is paywalled with
-   no repository copy and was not read; the thesis containing the same material
-   is not deposited either. See the manuscript's closing section for the
-   indirect evidence that was obtained.
-2. No systematic treatment of connected realizability for edge-coloured degree
+1. No systematic treatment of connected realizability for edge-coloured degree
    sequences was located, but the search is not a proof of absence.
-3. No independent peer review of the proofs.
+2. No independent peer review of the proofs.
 
-The manuscript is ready for review. It is not claimed to be ready for
-submission until gate 1 closes.
+The manuscript is ready for review.

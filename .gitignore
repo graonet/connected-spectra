@@ -15,3 +15,7 @@ logs/_probe.txt
 logs/certificate_n5.log
 
 .DS_Store
+
+# manuscript: only the final PDF is kept
+manuscript/*
+!manuscript/connected_spectra_final.pdf
