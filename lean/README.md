@@ -2,7 +2,9 @@
 
 A Lean 4 + Mathlib development. The **protected switching lemma** and the
 **equivalence between tree certificates and connected realizations** are
-complete and machine-checked. The chemical exponent is in progress.
+complete and machine-checked, as is a body of infrastructure towards
+semilinearity. The chemical exponent and the final assembly of the main
+theorem are in progress.
 
 ## Status
 
@@ -11,16 +13,19 @@ complete and machine-checked. The chemical exponent is in progress.
 | `Basic.lean` | 398 | 10 | — |
 | `Switching.lean` | 1290 | 52 | — |
 | `Certificate.lean` | 882 | 32 | — |
+| `Semilinear.lean` | 477 | 27 | — |
+| `TreeAutomata.lean` | 147 | 6 | — |
+| `CertificateEncoding.lean` | 1349 | 66 | — |
 | `Chemistry.lean` | 136 | 19 | 5 `sorry` |
 
 No `native_decide`, no `unsafe`, no added axioms.
 
-**Axiom check.** `axioms.txt` records `#print axioms` for all 92 declarations
-of `Basic`, `Switching` and `Certificate`. Every one depends on exactly the
-three standard Lean axioms — `propext`, `Classical.choice`, `Quot.sound` — and
-**none depends on `sorryAx`**, which is the machine-checkable statement that
-nothing in those three modules is assumed. `Chemistry` is not in the report
-because it is not yet closed.
+**Axiom check.** `axioms.txt` records `#print axioms` for 193 declarations.
+Every one depends on exactly the three standard Lean axioms — `propext`,
+`Classical.choice`, `Quot.sound` — and **none depends on `sorryAx`**, which is
+the machine-checkable statement that nothing reported there is assumed. The
+only `sorry`s in the development are the five open theorems of `Chemistry`,
+which Lean reports as warnings and which are not in the axiom report.
 
 Counting `sorry` in the sources is *not* sufficient: when a proof fails to
 elaborate, Lean fills the declaration with `sorryAx` and no `sorry` appears in
@@ -95,13 +100,40 @@ connector is allowed, differs from its fragment and has strictly lower rank.
 | `R_lower` | `sorry` |
 | `ratio_identity` | `sorry` — binomial algebra |
 
-## Not targeted
+## Towards semilinearity — complete but not yet assembled
 
-Effective semilinearity itself is not formalized. Mathlib has no semilinear
-sets or Presburger arithmetic, no Parikh's theorem (`ContextFreeGrammar`
-exists; the theorem does not), no tree automata, and no Erdős–Gallai, which
-Proposition 6.1 uses. `realizable_iff_certificate` is the mathematical core;
-the semilinearity wrapper would sit on top of it.
+Mathlib has no semilinear sets, no Presburger arithmetic, no Parikh's theorem
+(`ContextFreeGrammar` exists; the theorem does not) and no tree automata, so
+these are built here. All of the following is machine-checked.
+
+`Semilinear.lean` — `LinearPresentation`, `denote`, `IsSemilinear`; closure
+under translation (`semilinear_translate`), under images along additive maps
+(`LinearPresentation.map`), and under intersection with fibres of a group
+homomorphism (`semilinear_inter_fibre`, `diophantine_fibre_semilinear`). This
+is the closure machinery that Section 4.5 uses to impose the residual balance
+equations and then project.
+
+`TreeAutomata.lean` — grammars, derivations, production and label histograms,
+and the two conditions that characterize which production multisets come from
+a derivation: the flow equations (`tree_balance`, `forest_balance`) and
+accessibility (`tree_accessible`, `forest_accessible`). This is the
+characterization discussed in the paper's remark on
+Verma–Seidl–Schwentick.
+
+`CertificateEncoding.lean` — the encoding itself: local labels and marks, the
+rare configuration, `certificateGrammar`, `AcceptedDerivation`, and the
+construction `acceptedGraph` together with `acceptedGraph_isTree`, which shows
+that an accepted derivation yields a spanning tree.
+
+**What is not yet there.** Two steps remain before the main theorem:
+tying `AcceptedDerivation.histogram` back to `HasCertificate` in both
+directions, and the Parikh step proper — that the set of label histograms of
+accepted derivations is semilinear. Composing those with
+`spectrum_eq_certificates` would give effective semilinearity of the spectrum.
+**No theorem in this development currently states that the spectrum is
+semilinear.**
+
+Also not targeted: Erdős–Gallai, which Proposition 6.1 of the paper uses.
 
 ## Building
 

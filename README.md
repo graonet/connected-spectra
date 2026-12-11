@@ -79,13 +79,14 @@ the sources is not enough — a proof that fails to elaborate is filled with
 `sorryAx` and leaves no `sorry` behind — so the axiom report is the thing to
 read.
 
-In progress: the chemical exponent of Section 7 (5 `sorry`), with the alphabet,
-the two forbidden colours, the sixteen fragments and all valence checks already
-machine-checked by `decide`.
+Also machine-checked: the infrastructure towards semilinearity — semilinear
+sets with their closure properties, tree automata with the flow and
+accessibility conditions, and the certificate encoding. Mathlib has none of
+these, so they are built here. The main theorem is **not** yet assembled: no
+theorem currently states that the spectrum is semilinear.
 
-Not targeted: effective semilinearity itself, which would need semilinear sets,
-Presburger arithmetic, Parikh's theorem and tree automata — none of which
-Mathlib has. See `lean/README.md`.
+In progress: that assembly, and the chemical exponent of Section 7 (5 `sorry`).
+See `lean/README.md`.
 
 The manuscript does not cite this development.
 
