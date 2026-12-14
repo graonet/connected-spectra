@@ -15,10 +15,17 @@ theorem are in progress.
 | `Certificate.lean` | 882 | 32 | — |
 | `Semilinear.lean` | 477 | 27 | — |
 | `TreeAutomata.lean` | 147 | 6 | — |
-| `CertificateEncoding.lean` | 1349 | 66 | — |
+| `CertificateEncoding.lean` | 1538 | 66+ | — |
 | `Chemistry.lean` | 136 | 19 | 5 `sorry` |
 
 No `native_decide`, no `unsafe`, no added axioms.
+
+> **Before trusting this table, rebuild.** `CertificateEncoding.lean` has
+> grown since the last recorded build, so its most recent additions are not
+> covered by `axioms.txt`. Counting `sorry` in the sources does **not** detect
+> this: a proof that fails to elaborate is filled with `sorryAx` and leaves no
+> `sorry` behind. Run `lake build 2>&1 | tee lean_errors.log` and read the
+> axiom report.
 
 **Axiom check.** `axioms.txt` records `#print axioms` for 193 declarations.
 Every one depends on exactly the three standard Lean axioms — `propext`,
