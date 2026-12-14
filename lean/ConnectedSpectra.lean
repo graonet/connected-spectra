@@ -5,3 +5,4 @@ import ConnectedSpectra.Chemistry
 import ConnectedSpectra.Semilinear
 import ConnectedSpectra.TreeAutomata
 import ConnectedSpectra.CertificateEncoding
+import ConnectedSpectra.Parikh

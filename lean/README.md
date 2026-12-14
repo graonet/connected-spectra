@@ -15,19 +15,18 @@ theorem are in progress.
 | `Certificate.lean` | 882 | 32 | — |
 | `Semilinear.lean` | 477 | 27 | — |
 | `TreeAutomata.lean` | 147 | 6 | — |
-| `CertificateEncoding.lean` | 1538 | 66+ | — |
+| `Parikh.lean` | 1283 | 63 | — |
+| `CertificateEncoding.lean` | 4435 | 218 | — |
 | `Chemistry.lean` | 136 | 19 | 5 `sorry` |
 
 No `native_decide`, no `unsafe`, no added axioms.
 
-> **Before trusting this table, rebuild.** `CertificateEncoding.lean` has
-> grown since the last recorded build, so its most recent additions are not
-> covered by `axioms.txt`. Counting `sorry` in the sources does **not** detect
-> this: a proof that fails to elaborate is filled with `sorryAx` and leaves no
-> `sorry` behind. Run `lake build 2>&1 | tee lean_errors.log` and read the
-> axiom report.
+> **Counting `sorry` is not enough.** A proof that fails to elaborate is
+> filled with `sorryAx` and leaves no `sorry` in the file. After editing, run
+> `lake build 2>&1 | tee lean_errors.log` and read the axiom report, not the
+> sources.
 
-**Axiom check.** `axioms.txt` records `#print axioms` for 193 declarations.
+**Axiom check.** `axioms.txt` records `#print axioms` for 399 declarations.
 Every one depends on exactly the three standard Lean axioms — `propext`,
 `Classical.choice`, `Quot.sound` — and **none depends on `sorryAx`**, which is
 the machine-checkable statement that nothing reported there is assumed. The
@@ -132,13 +131,38 @@ rare configuration, `certificateGrammar`, `AcceptedDerivation`, and the
 construction `acceptedGraph` together with `acceptedGraph_isTree`, which shows
 that an accepted derivation yields a spanning tree.
 
-**What is not yet there.** Two steps remain before the main theorem:
-tying `AcceptedDerivation.histogram` back to `HasCertificate` in both
-directions, and the Parikh step proper — that the set of label histograms of
-accepted derivations is semilinear. Composing those with
-`spectrum_eq_certificates` would give effective semilinearity of the spectrum.
-**No theorem in this development currently states that the spectrum is
-semilinear.**
+The reduction from graphs to grammar derivations is now **complete**:
+
+```
+theorem realizable_iff_accepted (h : Histogram L) :
+    Realizable L h ↔ ∃ (C : RareConfig L) (d : AcceptedDerivation C)
+                       (rab : L.E → ℕ),
+      HistogramBalances d.histogram rab ∧ histogramProfile d.histogram = h
+```
+
+A histogram is realizable by a connected admissible graph exactly when some
+accepted derivation of the certificate grammar has a label histogram that
+satisfies the residual balance equations and projects to it. Everything
+graph-theoretic is done.
+
+Parikh's theorem is now proved for the grammars used here, in `Parikh.lean`:
+
+```
+theorem label_histograms_semilinear (s : Q) :
+    IsSemilinear {y : A → ℕ | ∃ d : G.Tree s, G.labelHistogram d = y}
+```
+
+for any grammar with `Q`, `P`, `A` finite. The route is the one the paper
+describes: the production histograms of derivation trees are characterized by
+the flow equations together with accessibility, each fixed support contributes
+a semilinear piece (`balanced_fixed_support_semilinear`), the union over
+supports is finite, and the label histograms are the image under
+`labelMap`. Mathlib has none of this.
+
+**What is not yet there.** The main theorem is not assembled. The pieces are
+all present — `realizable_iff_accepted`, `label_histograms_semilinear`,
+`semilinear_inter_fibre`, `LinearPresentation.map` — but **no theorem in this
+development currently states that the spectrum is semilinear.**
 
 Also not targeted: Erdős–Gallai, which Proposition 6.1 of the paper uses.
 

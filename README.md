@@ -79,10 +79,18 @@ the sources is not enough — a proof that fails to elaborate is filled with
 `sorryAx` and leaves no `sorry` behind — so the axiom report is the thing to
 read.
 
-Also machine-checked: the infrastructure towards semilinearity — semilinear
+Also machine-checked: the full reduction from graphs to grammar derivations
+(`realizable_iff_accepted`), plus the infrastructure it rests on — semilinear
 sets with their closure properties, tree automata with the flow and
 accessibility conditions, and the certificate encoding. Mathlib has none of
-these, so they are built here. The main theorem is **not** yet assembled: no
+these, so they are built here. 343 declarations, all on the three standard
+axioms, none on `sorryAx`.
+
+Parikh's theorem is now proved for these grammars
+(`label_histograms_semilinear`), by the flow-equations-plus-accessibility
+route. 399 declarations, all on the three standard axioms, none on `sorryAx`.
+
+The main theorem is **not** yet assembled: every piece is present, but no
 theorem currently states that the spectrum is semilinear.
 
 In progress: that assembly, and the chemical exponent of Section 7 (5 `sorry`).
