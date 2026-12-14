@@ -1,107 +1,157 @@
-# Arithmetic spectra of connected graphs with local incidence constraints
+<div align="center">
 
-Manuscript, proofs and reproduction package. This supersedes the *Zombie
-Compositions* preprint (arXiv:2606.21363v3) as the author's statement on
-chemical composition space; it does **not** revisit that preprint's
-assembly-index results, and it carries over none of its toric-matroid or
-chemical-space-growth claims.
+# Arithmetic Spectra of Connected Graphs
+### with Local Incidence Constraints
 
-## The single thesis
+**Local rules. Global connectivity. Arithmetic structure.**
 
-For an arbitrary finite system of typed vertex profiles and edge colours, the
-set of profile histograms of **connected** simple admissible graphs is
-effectively semilinear.
+[![Lean](https://img.shields.io/badge/Lean-4.14.0-34495e)](lean/README.md)
+[![Mathlib](https://img.shields.io/badge/Mathlib-formal%20proofs-5865a8)](lean/README.md)
+[![Parikh](https://img.shields.io/badge/Parikh-machine%20checked-238636)](lean/README.md)
+[![Audit](https://img.shields.io/badge/audited%20declarations-399-238636)](lean/axioms.txt)
+[![Python](https://img.shields.io/badge/Python-45%20checks%20passing-3776ab)](#reproduce-the-experiments)
+[![Status](https://img.shields.io/badge/main%20Lean%20theorem-in%20progress-d29922)](#formal-verification)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.16420-b31b1b)](https://arxiv.org/abs/2612.16420)
 
-The *disconnected* version of that statement is an immediate consequence of
-Kopczynski and Tan's 2015 semilinearity theorem for two-variable counting
-spectra (their Corollary 9.1). Connectivity is not expressible in that logic.
-Supplying it — via a protected switching lemma and rooted spanning-tree
-certificates — is the contribution.
+[Read the paper on arXiv](https://arxiv.org/abs/2612.16420) · [Without mathematics](EXPLAINED.md) · [Lean development](lean/README.md) · [Reproduce](#reproduce-the-experiments)
 
-## Layout
+</div>
 
-| file | what it is |
-|------|------------|
-| `manuscript/connected_spectra.tex`, `.pdf` | the manuscript |
-| `oracle.py` | brute-force enumeration of typed coloured graphs; the independent reference |
-| `switching.py` | the protected switching lemma, plus randomized stress testing |
-| `certificate.py` | the constructive route of the proof: tree, stub matching, switching |
-| `chemistry.py` | the nineteen-colour alphabet and the fragment construction |
-| `test_*.py` | the checks |
-| `run_all.sh` | runs everything, writes `logs/` |
+---
 
-## Repository
+## One question. One theorem.
 
-`https://github.com/graonet/connected-spectra`
+Can we describe the possible compositions of a connected graph using only a finite collection of local incidence rules?
 
-The version accompanying the manuscript is tag **`v1.0`**.
+> **Main theorem (manuscript).** For any finite system of typed vertex profiles and edge colours, the set of profile histograms of connected, simple, admissible graphs is effectively semilinear.
 
-## Reproducing
+In other words, a potentially infinite universe of connected graphs admits a finite arithmetic description of its possible histograms. This is a statement about realizability, not an enumeration of individual graphs.
 
-```bash
-bash run_all.sh        # bash, not python3
+The disconnected analogue follows from Kopczyński and Tan's 2015 theorem on two-variable counting spectra (Corollary 9.1). Connectivity is not expressible in that logic in general. Our contribution is to handle it explicitly through protected switching and rooted spanning-tree certificates.
+
+## What this project contributes
+
+| Contribution | Why it matters |
+| :-- | :-- |
+| **Protected switching** | Repairs loops and repeated vertex pairs while preserving typed incidences and a designated simple subgraph, under the abundance hypotheses. |
+| **Exact tree certificates** | Replaces global connected realizability with a tree, rare edges and balanced residual incidences. Both directions are proved. |
+| **Finite grammar encoding** | Encodes the certificates using finite local labels, states and productions. |
+| **A self-contained Parikh formalization** | Proves the flow-plus-accessibility characterization and semilinearity of label histograms for finite tree grammars in Lean. |
+| **Arithmetic infrastructure** | Develops semilinear presentations, closure properties and nonnegative Diophantine fibres using Dickson's lemma. |
+| **Chemical composition asymptotics** | Establishes a sharp growth exponent for connected bond-count recipes in a specified nineteen-colour valence model. |
+
+## Anatomy of the proof
+
+```mermaid
+flowchart TD
+    G[Connected typed simple graphs] <-->|Exact equivalence| C[Spanning-tree certificates]
+    S[Protected switching] --> C
+    C <-->|Finite encoding and residual balances| T[Finite tree grammars]
+    T --> P[Parikh: production and label histograms]
+    D[Dickson lemma and Diophantine fibres] --> P
+    P --> R[Residual arithmetic constraints]
+    D --> R
+    R --> H[Projection to profile histograms]
+    H --> M[Semilinear spectrum]
 ```
 
-Verified on Python 3.10.12 with sympy 1.14.0 and numpy 1.26.4 (see
-`requirements.txt`). Exits non-zero on any disagreement; the current run has 45
-checks, all passing.
+The diagram describes the manuscript's proof. The final integration and effective construction are still being formalized.
 
-## What is verified, and what is not
+## Formal verification
 
-Verified against brute force: the three exact spectra of Section 6, the
-switching lemma (697 typed instances, 3759 swaps, plus targeted edge cases),
-the constructive certificate against the enumeration oracle on six systems, the
-chemical alphabet and fragment construction, and the 2/3 volume ratio by three
-routes.
+<div align="center">
 
-**Not** implemented: the tree automaton, the Parikh step and the Presburger
-projection (Sections 4.3-4.5). The certificate tests exercise the constructive
-content of the sufficiency proof by searching for a decorated tree directly.
+| **399** | **0** | **45** |
+| :---: | :---: | :---: |
+| audited Lean declarations | depending on `sorryAx` | passing Python checks |
 
-## Lean formalization
+</div>
 
-A Lean 4 + Mathlib development in `lean/`. Two results are complete and
-machine-checked:
+The Lean development goes beyond translating the paper's graph lemmas: it builds the arithmetic and grammar machinery needed to prove Parikh's theorem in the form used here. Every audited declaration rests on the three standard axioms `propext`, `Classical.choice` and `Quot.sound`, or a subset of them, and on nothing else.
 
-- **the protected switching lemma** (Theorem 3.1), hypotheses and conclusion
-  unchanged from the paper;
-- **the equivalence between tree certificates and connected realizations**
-  (Section 4.6), `Realizable L h ↔ HasCertificate L h`, in both directions.
+| Module | Milestone | Status |
+| :-- | :-- | :-- |
+| `Basic.lean` | Typed graphs, profiles, histograms | ✅ Checked |
+| `Switching.lean` | `protected_switching` | ✅ Checked |
+| `Certificate.lean` | `realizable_iff_certificate` | ✅ Checked |
+| `Semilinear.lean` | Arithmetic closure and Diophantine fibres | ✅ Checked |
+| `TreeAutomata.lean` | Finite tree grammar infrastructure | ✅ Checked |
+| `CertificateEncoding.lean` | `realizable_iff_accepted` | ✅ Checked |
+| `Parikh.lean` | `productionHistogram_iff`, `label_histograms_semilinear` | ✅ Checked |
+| *(not yet written)* | Final spectrum theorem | 🚧 Every ingredient is proved; the assembly is not |
+| `Chemistry.lean` | Chemical exponent | 🚧 Five outstanding `sorry` |
 
-That equivalence is the mathematical core of the main theorem. It needs neither
-Parikh's theorem nor Presburger arithmetic; those enter only afterwards, to
-deduce semilinearity from it.
+### A theorem inside the theorem
 
-`lean/axioms.txt` records `#print axioms` for all 92 declarations of
-`Basic`, `Switching` and `Certificate`: every one depends on exactly `propext`,
-`Classical.choice` and `Quot.sound`, and none on `sorryAx`. Counting `sorry` in
-the sources is not enough — a proof that fails to elaborate is filled with
-`sorryAx` and leaves no `sorry` behind — so the axiom report is the thing to
-read.
+The Parikh development proves that a production histogram comes from a derivation tree exactly when it satisfies the flow equations and its active productions are accessible from the start state. It constructs a complete execution, reconstructs a derivation tree, then proves semilinearity by taking a finite union over accessible supports and projecting to label histograms.
 
-Also machine-checked: the full reduction from graphs to grammar derivations
-(`realizable_iff_accepted`), plus the infrastructure it rests on — semilinear
-sets with their closure properties, tree automata with the flow and
-accessibility conditions, and the certificate encoding. Mathlib has none of
-these, so they are built here. 343 declarations, all on the three standard
-axioms, none on `sorryAx`.
+This is reusable mathematical infrastructure, not an assumed Parikh axiom.
 
-Parikh's theorem is now proved for these grammars
-(`label_histograms_semilinear`), by the flow-equations-plus-accessibility
-route. 399 declarations, all on the three standard axioms, none on `sorryAx`.
+See [the Lean README](lean/README.md) and [the axiom report](lean/axioms.txt).
 
-The main theorem is **not** yet assembled: every piece is present, but no
-theorem currently states that the spectrum is semilinear.
+A successful build is **not** the audit. When a proof fails to elaborate, Lean fills the declaration with `sorryAx` and no `sorry` appears in the source, so counting `sorry` finds nothing. Only `#print axioms` exposes it. The figures above cover the audited declarations; they are not a claim that every line of the repository is hole-free. The manuscript does not cite the Lean development.
 
-In progress: that assembly, and the chemical exponent of Section 7 (5 `sorry`).
-See `lean/README.md`.
+## A chemical consequence
 
-The manuscript does not cite this development.
+In the paper's fixed model of five atom types and nineteen bond colours, let S count graph edges (not bond order). All formal bond-count recipes grow as Θ(S¹⁸); connected realizable recipes grow as Θ(S¹⁶). Their fraction is Θ(S⁻²).
 
-## Open gates
+Two colours, O=S and S=S, saturate both endpoints under the model's valence ceilings and cannot appear in a connected graph with more than one edge. A carbon-chain fragment construction supplies the matching lower bound.
 
-1. No systematic treatment of connected realizability for edge-coloured degree
-   sequences was located, but the search is not a proof of absence.
-2. No independent peer review of the proofs.
+This counts **bond-count compositions**, not molecular isomers, stable compounds or assembly indices. Read [the illustrated, nontechnical explanation](EXPLAINED.md).
 
-The manuscript is ready for review.
+## Reproduce the experiments
+
+```bash
+git clone https://github.com/graonet/connected-spectra.git
+cd connected-spectra
+python -m pip install -r requirements.txt
+bash run_all.sh
+```
+
+Verified on Python 3.10.12 with SymPy 1.14.0 and NumPy 1.26.4. The script writes `logs/` and exits nonzero on any disagreement.
+
+| Evidence | Coverage |
+| :-- | :-- |
+| Independent enumeration | Three exact spectra (Section 6) |
+| Switching stress tests | 697 typed instances, 3,759 swaps, targeted edge cases |
+| Certificate vs. oracle | Six systems |
+| Chemical model | Alphabet and fragment construction |
+| Volume ratio | 2/3 by three routes |
+
+The Python package searches decorated trees directly; it does not implement the full tree automaton, Parikh step or Presburger projection. The Lean development is separate evidence, not a Python test suite.
+
+To build the formalization with its pinned toolchain and dependencies:
+
+```bash
+cd lean
+lake build
+```
+
+## Repository map
+
+| Path | Contents |
+| :-- | :-- |
+| `manuscript/` | The manuscript, as PDF (also on [arXiv](https://arxiv.org/abs/2612.16420)) |
+| `oracle.py` | Independent brute-force reference |
+| `switching.py` | Switching algorithm and stress tests |
+| `certificate.py` | Constructive certificate route |
+| `chemistry.py` | Bond alphabet and fragments |
+| `test_*.py`, `run_all.sh` | Reproduction suite |
+| `lean/` | Formal proofs and audit |
+| `EXPLAINED.md` | Accessible introduction |
+
+## Scientific status and provenance
+
+The manuscript is a preprint, [arXiv:2612.16420](https://arxiv.org/abs/2612.16420). The reproduction package accompanying it is tagged `v0.2.0`; the Lean development continues on `main`. Independent peer review has not been completed. The literature search did not locate a systematic treatment covering the same connected edge-coloured realizability problem; this is not proof of priority.
+
+This manuscript supersedes *Zombie Compositions* (arXiv:2606.21363v3) as the author's statement on chemical composition space. It does not revisit the assembly-index results and carries forward none of that preprint's toric-matroid or chemical-space-growth claims.
+
+---
+
+<div align="center">
+
+**From local constraints to global structure — with every formal step accounted for.**
+
+[arXiv:2612.16420](https://arxiv.org/abs/2612.16420) · [Source repository](https://github.com/graonet/connected-spectra)
+
+</div>
