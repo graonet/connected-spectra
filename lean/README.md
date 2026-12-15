@@ -16,6 +16,7 @@ theorem are in progress.
 | `Semilinear.lean` | 477 | 27 | — |
 | `TreeAutomata.lean` | 147 | 6 | — |
 | `Parikh.lean` | 1283 | 63 | — |
+| `MainTheorem.lean` | 332 | 8 | — |
 | `CertificateEncoding.lean` | 4435 | 218 | — |
 | `Chemistry.lean` | 136 | 19 | 5 `sorry` |
 
@@ -26,7 +27,7 @@ No `native_decide`, no `unsafe`, no added axioms.
 > `lake build 2>&1 | tee lean_errors.log` and read the axiom report, not the
 > sources.
 
-**Axiom check.** `axioms.txt` records `#print axioms` for 399 declarations.
+**Axiom check.** `axioms.txt` records `#print axioms` for 410 declarations.
 Every one depends on exactly the three standard Lean axioms — `propext`,
 `Classical.choice`, `Quot.sound` — and **none depends on `sorryAx`**, which is
 the machine-checkable statement that nothing reported there is assumed. The
@@ -159,10 +160,30 @@ a semilinear piece (`balanced_fixed_support_semilinear`), the union over
 supports is finite, and the label histograms are the image under
 `labelMap`. Mathlib has none of this.
 
-**What is not yet there.** The main theorem is not assembled. The pieces are
-all present — `realizable_iff_accepted`, `label_histograms_semilinear`,
-`semilinear_inter_fibre`, `LinearPresentation.map` — but **no theorem in this
-development currently states that the spectrum is semilinear.**
+## The main theorem
+
+`MainTheorem.lean` closes it:
+
+```
+theorem spectrum_semilinear (L : LCS) : Arithmetic.IsSemilinear (spectrum L)
+```
+
+where `spectrum L` is, from `Basic.lean`, the set of profile histograms of
+connected admissible graphs. The proof composes `spectrum_eq_profile_image`
+with `semilinear_image` and `balancedAccepted_semilinear`, which in turn rest
+on `realizable_iff_accepted` and `label_histograms_semilinear`.
+
+**One precision.** The paper claims the spectrum is *effectively* semilinear.
+What is proved here is
+
+```
+IsSemilinear S := ∃ P : SemilinearPresentation I, denote P = S
+```
+
+— semilinearity, with the presentation quantified existentially. Effectiveness
+is the stronger statement that the presentation is *computable* from the input,
+and would need a function rather than an existential. That gap is not yet
+closed in Lean.
 
 Also not targeted: Erdős–Gallai, which Proposition 6.1 of the paper uses.
 

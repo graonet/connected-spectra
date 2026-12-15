@@ -1,8 +1,0 @@
-import ConnectedSpectra.Basic
-import ConnectedSpectra.Switching
-import ConnectedSpectra.Certificate
-import ConnectedSpectra.Chemistry
-import ConnectedSpectra.Semilinear
-import ConnectedSpectra.TreeAutomata
-import ConnectedSpectra.CertificateEncoding
-import ConnectedSpectra.Parikh

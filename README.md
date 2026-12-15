@@ -8,9 +8,9 @@
 [![Lean](https://img.shields.io/badge/Lean-4.14.0-34495e)](lean/README.md)
 [![Mathlib](https://img.shields.io/badge/Mathlib-formal%20proofs-5865a8)](lean/README.md)
 [![Parikh](https://img.shields.io/badge/Parikh-machine%20checked-238636)](lean/README.md)
-[![Audit](https://img.shields.io/badge/audited%20declarations-399-238636)](lean/axioms.txt)
+[![Audit](https://img.shields.io/badge/audited%20declarations-410-238636)](lean/axioms.txt)
 [![Python](https://img.shields.io/badge/Python-45%20checks%20passing-3776ab)](#reproduce-the-experiments)
-[![Status](https://img.shields.io/badge/main%20Lean%20theorem-in%20progress-d29922)](#formal-verification)
+[![Status](https://img.shields.io/badge/main%20theorem-machine%20checked-238636)](#formal-verification)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.16420-b31b1b)](https://arxiv.org/abs/2612.16420)
 
 [Read the paper on arXiv](https://arxiv.org/abs/2612.16420) · [Without mathematics](EXPLAINED.md) · [Lean development](lean/README.md) · [Reproduce](#reproduce-the-experiments)
@@ -55,13 +55,13 @@ flowchart TD
     H --> M[Semilinear spectrum]
 ```
 
-The diagram describes the manuscript's proof. The final integration and effective construction are still being formalized.
+The diagram describes the manuscript's proof. Every arrow in it is now formalized, up to and including the semilinear spectrum. The remaining Lean work is the chemical corollary and *effectiveness* — the statement that the semilinear presentation can be **computed** from the input, which is stronger than the existential form currently proved.
 
 ## Formal verification
 
 <div align="center">
 
-| **399** | **0** | **45** |
+| **410** | **0** | **45** |
 | :---: | :---: | :---: |
 | audited Lean declarations | depending on `sorryAx` | passing Python checks |
 
@@ -78,8 +78,18 @@ The Lean development goes beyond translating the paper's graph lemmas: it builds
 | `TreeAutomata.lean` | Finite tree grammar infrastructure | ✅ Checked |
 | `CertificateEncoding.lean` | `realizable_iff_accepted` | ✅ Checked |
 | `Parikh.lean` | `productionHistogram_iff`, `label_histograms_semilinear` | ✅ Checked |
-| *(not yet written)* | Final spectrum theorem | 🚧 Every ingredient is proved; the assembly is not |
+| `MainTheorem.lean` | `spectrum_semilinear` | ✅ Checked |
 | `Chemistry.lean` | Chemical exponent | 🚧 Five outstanding `sorry` |
+
+### The main theorem
+
+```
+theorem spectrum_semilinear (L : LCS) : Arithmetic.IsSemilinear (spectrum L)
+```
+
+For any finite system of typed vertex profiles and edge colours, the set of profile histograms of connected, simple, admissible graphs is semilinear — proved, not assumed, and resting on nothing but `propext`, `Classical.choice` and `Quot.sound`.
+
+The paper states the result as *effectively* semilinear. What Lean proves is semilinearity with the presentation quantified existentially; computing it from the input is a stronger claim and is not yet formalized.
 
 ### A theorem inside the theorem
 
@@ -142,7 +152,7 @@ lake build
 
 ## Scientific status and provenance
 
-The manuscript is a preprint, [arXiv:2612.16420](https://arxiv.org/abs/2612.16420). The reproduction package accompanying it is tagged `v0.2.0`; the Lean development continues on `main`. Independent peer review has not been completed. The literature search did not locate a systematic treatment covering the same connected edge-coloured realizability problem; this is not proof of priority.
+The manuscript is a preprint, [arXiv:2612.16420](https://arxiv.org/abs/2612.16420). The reproduction package accompanying it is tagged `v1.0`; the Lean development continues on `main`. Independent peer review has not been completed. The literature search did not locate a systematic treatment covering the same connected edge-coloured realizability problem; this is not proof of priority.
 
 This manuscript supersedes *Zombie Compositions* (arXiv:2606.21363v3) as the author's statement on chemical composition space. It does not revisit the assembly-index results and carries forward none of that preprint's toric-matroid or chemical-space-growth claims.
 
