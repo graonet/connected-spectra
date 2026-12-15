@@ -87,10 +87,71 @@ theorem generators_independent : ∀ (a : ℤ) (c : Bond → ℤ),
     (∀ i ∉ fragments, c i = 0) →
     (∀ d : Bond, a * unitCC d + ∑ i ∈ fragments, c i * g i d = 0) →
     a = 0 ∧ ∀ i ∈ fragments, c i = 0 := by
-  sorry
+  intro a c hs h
+  have hCC := h Bond.CC
+  have hCN := h Bond.CN
+  have hCO := h Bond.CO
+  have hCS := h Bond.CS
+  have hNN := h Bond.NN
+  have hNO := h Bond.NO
+  have hNS := h Bond.NS
+  have hOS := h Bond.OS
+  have hSS := h Bond.SS
+  have hCCl := h Bond.CCl
+  have hCdC := h Bond.CdC
+  have hCdN := h Bond.CdN
+  have hNdN := h Bond.NdN
+  have hCdO := h Bond.CdO
+  have hCdS := h Bond.CdS
+  have hNdO := h Bond.NdO
+  have hCtC := h Bond.CtC
+  have hf : fragments = {Bond.CN, Bond.NN, Bond.CO, Bond.CS,
+      Bond.NO, Bond.NS, Bond.OS, Bond.SS, Bond.CCl, Bond.CdC,
+      Bond.CdN, Bond.NdN, Bond.CdO, Bond.CdS, Bond.NdO, Bond.CtC} := by decide
+  simp [hf, Finset.sum_insert, unitCC, g, connector, fragEndpoint] at hCC hCN hCO hCS hNN hNO hNS hOS hSS hCCl hCdC hCdN hNdN hCdO hCdS hNdO hCtC
+  constructor
+  · omega
+  · intro i hi
+    cases i <;> first | (exfalso; exact (by decide : _ ∉ fragments) hi) | omega
+
 
 theorem comp_injective (S : ℕ) : Set.InjOn (comp S) {k | ∀ i ∉ fragments, k i = 0} := by
-  sorry
+  intro k hk l hl he
+  let c : Bond → ℤ := fun i => (k i : ℤ) - (l i : ℤ)
+  have hc : ∀ i ∉ fragments, c i = 0 := by
+    intro i hi
+    change (k i : ℤ) - (l i : ℤ) = 0
+    rw [hk i hi, hl i hi]
+    simp
+  have hz : ∀ d : Bond,
+      (-2 * (∑ i ∈ fragments, c i)) * unitCC d +
+        ∑ i ∈ fragments, c i * g i d = 0 := by
+    intro d
+    have hd := congrFun he d
+    change (S : ℤ) * unitCC d +
+      (∑ i ∈ fragments, (k i : ℤ) * (g i d - 2 * unitCC d)) =
+      (S : ℤ) * unitCC d +
+      (∑ i ∈ fragments, (l i : ℤ) * (g i d - 2 * unitCC d)) at hd
+    have hd' : (∑ i ∈ fragments, c i * (g i d - 2 * unitCC d)) = 0 := by
+      simp only [c, sub_mul, Finset.sum_sub_distrib]
+      omega
+    simp only [mul_sub, Finset.sum_sub_distrib] at hd'
+    have hf : (∑ i ∈ fragments, c i * (2 * unitCC d)) =
+        (∑ i ∈ fragments, c i) * (2 * unitCC d) := by
+      rw [Finset.sum_mul]
+    rw [hf] at hd'
+    calc
+      _ = (∑ i ∈ fragments, c i * g i d) -
+          (∑ i ∈ fragments, c i) * (2 * unitCC d) := by ring
+      _ = 0 := hd'
+  have hind := generators_independent _ c hc hz
+  funext i
+  by_cases hi : i ∈ fragments
+  · have hh := hind.2 i hi
+    change (k i : ℤ) - (l i : ℤ) = 0 at hh
+    omega
+  · rw [hk i hi, hl i hi]
+
 
 noncomputable def chemQ (t : Atom) : Finset (Bond → ℕ) :=
   (Fintype.piFinset fun _ : Bond => Finset.range 5).filter fun q =>
@@ -132,5 +193,8 @@ theorem R_bounds (S : ℕ) (hS : 2 ≤ S) :
 theorem ratio_identity (S : ℕ) :
     Nat.choose (S + 16) 16 * ((S + 18) * (S + 17)) = 306 * Nat.choose (S + 18) 18 := by
   sorry
+
+#print axioms generators_independent
+#print axioms comp_injective
 end Chem
 end ConnectedSpectra

@@ -1,1 +1,0 @@
-import ConnectedSpectra.MainTheorem
