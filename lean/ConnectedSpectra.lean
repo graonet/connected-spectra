@@ -7,3 +7,4 @@ import ConnectedSpectra.TreeAutomata
 import ConnectedSpectra.CertificateEncoding
 import ConnectedSpectra.Parikh
 import ConnectedSpectra.MainTheorem
+import ConnectedSpectra.Chemistry

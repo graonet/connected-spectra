@@ -1,10 +1,8 @@
 # Lean formalization
 
-A Lean 4 + Mathlib development. The **protected switching lemma** and the
-**equivalence between tree certificates and connected realizations** are
-complete and machine-checked, as is a body of infrastructure towards
-semilinearity. The chemical exponent and the final assembly of the main
-theorem are in progress.
+A Lean 4 + Mathlib development, complete and machine-checked: the main
+theorem, the protected switching lemma, the certificate equivalence, Parikh's
+theorem for these grammars, and the chemical exponent. No `sorry` remains.
 
 ## Status
 
@@ -18,7 +16,7 @@ theorem are in progress.
 | `Parikh.lean` | 1283 | 63 | — |
 | `MainTheorem.lean` | 332 | 8 | — |
 | `CertificateEncoding.lean` | 4435 | 218 | — |
-| `Chemistry.lean` | 136 | 19 | 5 `sorry` |
+| `Chemistry.lean` | 1417 | 44 | — |
 
 No `native_decide`, no `unsafe`, no added axioms.
 
@@ -27,12 +25,11 @@ No `native_decide`, no `unsafe`, no added axioms.
 > `lake build 2>&1 | tee lean_errors.log` and read the axiom report, not the
 > sources.
 
-**Axiom check.** `axioms.txt` records `#print axioms` for 410 declarations.
+**Axiom check.** `axioms.txt` records `#print axioms` for 446 declarations.
 Every one depends on exactly the three standard Lean axioms — `propext`,
 `Classical.choice`, `Quot.sound` — and **none depends on `sorryAx`**, which is
 the machine-checkable statement that nothing reported there is assumed. The
-only `sorry`s in the development are the five open theorems of `Chemistry`,
-which Lean reports as warnings and which are not in the axiom report.
+development now has **no open goals**: no `sorry` remains anywhere.
 
 Counting `sorry` in the sources is *not* sufficient: when a proof fails to
 elaborate, Lean fills the declaration with `sorryAx` and no `sorry` appears in
@@ -91,7 +88,7 @@ Note that this biconditional needs neither Parikh's theorem nor Presburger
 arithmetic. Those enter only afterwards, to deduce that the set of certifiable
 histograms is semilinear.
 
-## In progress — `Chemistry.lean`
+## The chemical corollary — `Chemistry.lean`
 
 Machine-checked by `decide`: the alphabet has 19 colours splitting 10/8/1 by
 bond order; `SaturatesBoth = {O=S, S=S}`; 17 allowed colours and 16 fragments;
@@ -99,13 +96,17 @@ every fragment endpoint lies in its bond, keeps room for its connector and
 respects every valence ceiling; the chain carbon stays within valence; each
 connector is allowed, differs from its fragment and has strictly lower rank.
 
-| theorem | state |
-|---------|-------|
-| `generators_independent` | `sorry` — triangularity of the 17×17 matrix |
-| `comp_injective` | `sorry` — follows from the above |
-| `R_upper` | `sorry` |
-| `R_lower` | `sorry` |
-| `ratio_identity` | `sorry` — binomial algebra |
+```
+theorem R_bounds (S : ℕ) (hS : 2 ≤ S) :
+    Nat.choose ((S + 1) / 3 + 16) 16 ≤ R S ∧ R S ≤ Nat.choose (S + 16) 16
+```
+
+Both bounds are proved, as are `generators_independent` (triangularity of the
+17×17 generator matrix), `comp_injective` and `ratio_identity` — the last
+without `Classical.choice`. `R S` counts bond-colour compositions realized by
+connected admissible graphs with `S` edges; it counts compositions, not graphs
+and not molecules.
+
 
 ## Towards semilinearity — complete but not yet assembled
 
@@ -193,7 +194,7 @@ Also not targeted: Erdős–Gallai, which Proposition 6.1 of the paper uses.
 cd lean
 lake exe cache get   # prebuilt Mathlib; without it the build takes hours
 lake build 2>&1 | tee lean_errors.log
-grep -E "error|sorryAx" lean_errors.log    # expect nothing but Chemistry
+grep -E "error|sorryAx" lean_errors.log    # expect nothing
 ```
 
 `.lake/` is around 5 GB and is not committed. `lake-manifest.json` is, and pins

@@ -8,7 +8,7 @@
 [![Lean](https://img.shields.io/badge/Lean-4.14.0-34495e)](lean/README.md)
 [![Mathlib](https://img.shields.io/badge/Mathlib-formal%20proofs-5865a8)](lean/README.md)
 [![Parikh](https://img.shields.io/badge/Parikh-machine%20checked-238636)](lean/README.md)
-[![Audit](https://img.shields.io/badge/audited%20declarations-410-238636)](lean/axioms.txt)
+[![Audit](https://img.shields.io/badge/audited%20declarations-446-238636)](lean/axioms.txt)
 [![Python](https://img.shields.io/badge/Python-45%20checks%20passing-3776ab)](#reproduce-the-experiments)
 [![Status](https://img.shields.io/badge/main%20theorem-machine%20checked-238636)](#formal-verification)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.16420-b31b1b)](https://arxiv.org/abs/2612.16420)
@@ -55,13 +55,13 @@ flowchart TD
     H --> M[Semilinear spectrum]
 ```
 
-The diagram describes the manuscript's proof. Every arrow in it is now formalized, up to and including the semilinear spectrum. The remaining Lean work is the chemical corollary and *effectiveness* — the statement that the semilinear presentation can be **computed** from the input, which is stronger than the existential form currently proved.
+The diagram describes the manuscript's proof. Every arrow in it is now formalized, up to and including the semilinear spectrum. Every arrow is formalized and no `sorry` remains. The one thing still open is *effectiveness* — the statement that the semilinear presentation can be **computed** from the input, which is stronger than the existential form proved here.
 
 ## Formal verification
 
 <div align="center">
 
-| **410** | **0** | **45** |
+| **446** | **0** | **45** |
 | :---: | :---: | :---: |
 | audited Lean declarations | depending on `sorryAx` | passing Python checks |
 
@@ -79,7 +79,7 @@ The Lean development goes beyond translating the paper's graph lemmas: it builds
 | `CertificateEncoding.lean` | `realizable_iff_accepted` | ✅ Checked |
 | `Parikh.lean` | `productionHistogram_iff`, `label_histograms_semilinear` | ✅ Checked |
 | `MainTheorem.lean` | `spectrum_semilinear` | ✅ Checked |
-| `Chemistry.lean` | Chemical exponent | 🚧 Five outstanding `sorry` |
+| `Chemistry.lean` | `R_bounds`, the chemical exponent | ✅ Checked |
 
 ### The main theorem
 
