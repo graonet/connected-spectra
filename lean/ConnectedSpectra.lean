@@ -7,4 +7,9 @@ import ConnectedSpectra.TreeAutomata
 import ConnectedSpectra.CertificateEncoding
 import ConnectedSpectra.Parikh
 import ConnectedSpectra.MainTheorem
-import ConnectedSpectra.Chemistry
+import ConnectedSpectra.EffectiveDiophantine
+import ConnectedSpectra.EffectiveSystems
+import ConnectedSpectra.EffectiveGrammar
+import ConnectedSpectra.EffectiveBalances
+import ConnectedSpectra.EffectiveFinite
+import ConnectedSpectra.EffectiveSpectrum

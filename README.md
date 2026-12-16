@@ -55,7 +55,7 @@ flowchart TD
     H --> M[Semilinear spectrum]
 ```
 
-The diagram describes the manuscript's proof. Every arrow in it is now formalized, up to and including the semilinear spectrum. Every arrow is formalized and no `sorry` remains. The one thing still open is *effectiveness* — the statement that the semilinear presentation can be **computed** from the input, which is stronger than the existential form proved here.
+The diagram describes the manuscript's proof. Every arrow in it is formalized, up to and including the semilinear spectrum, and no `sorry` remains. *Effectiveness* is formalized too: the semilinear presentation is **computed** from the input by an executable Lean function, with machine-checked soundness and completeness.
 
 ## Formal verification
 
@@ -80,6 +80,7 @@ The Lean development goes beyond translating the paper's graph lemmas: it builds
 | `Parikh.lean` | `productionHistogram_iff`, `label_histograms_semilinear` | ✅ Checked |
 | `MainTheorem.lean` | `spectrum_semilinear` | ✅ Checked |
 | `Chemistry.lean` | `R_bounds`, the chemical exponent | ✅ Checked |
+| `Effective*.lean` (6 modules) | `computeSpectrum`, `computeSpectrum_correct` | ✅ Checked |
 
 ### The main theorem
 
@@ -89,7 +90,14 @@ theorem spectrum_semilinear (L : LCS) : Arithmetic.IsSemilinear (spectrum L)
 
 For any finite system of typed vertex profiles and edge colours, the set of profile histograms of connected, simple, admissible graphs is semilinear — proved, not assumed, and resting on nothing but `propext`, `Classical.choice` and `Quot.sound`.
 
-The paper states the result as *effectively* semilinear. What Lean proves is semilinearity with the presentation quantified existentially; computing it from the input is a stronger claim and is not yet formalized.
+### Effectiveness
+
+```
+def computeSpectrum : SemilinearPresentation L.Profile
+theorem computeSpectrum_correct : denote D.computeSpectrum = spectrum L
+```
+
+The paper states the result as *effectively* semilinear, and Lean now proves that form. `computeSpectrum` is an ordinary executable definition — no `noncomputable`, no `native_decide` — that builds the presentation from the system `L` and explicit enumerations of its types and colours. `computeSpectrum_correct` is an equality of sets, so it gives soundness and completeness at once. The function runs end to end under `#eval` on a minimal system (one isolated vertex, sole histogram `[1]`); it is a correctness-first construction, not an efficient algorithm.
 
 ### A theorem inside the theorem
 

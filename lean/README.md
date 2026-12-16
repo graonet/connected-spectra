@@ -2,7 +2,9 @@
 
 A Lean 4 + Mathlib development, complete and machine-checked: the main
 theorem, the protected switching lemma, the certificate equivalence, Parikh's
-theorem for these grammars, and the chemical exponent. No `sorry` remains.
+theorem for these grammars, the chemical exponent, and effectiveness: a
+computable semilinear presentation of the connected spectrum, proved sound and
+complete. No `sorry` remains.
 
 ## Status
 
@@ -17,6 +19,12 @@ theorem for these grammars, and the chemical exponent. No `sorry` remains.
 | `MainTheorem.lean` | 332 | 8 | — |
 | `CertificateEncoding.lean` | 4435 | 218 | — |
 | `Chemistry.lean` | 1417 | 44 | — |
+| `EffectiveDiophantine.lean` | 431 | 13 | — |
+| `EffectiveSystems.lean` | 239 | 9 | — |
+| `EffectiveGrammar.lean` | 403 | 12 | — |
+| `EffectiveBalances.lean` | 460 | 15 | — |
+| `EffectiveFinite.lean` | 462 | 10 | — |
+| `EffectiveSpectrum.lean` | 508 | 24 | — |
 
 No `native_decide`, no `unsafe`, no added axioms.
 
@@ -25,7 +33,9 @@ No `native_decide`, no `unsafe`, no added axioms.
 > `lake build 2>&1 | tee lean_errors.log` and read the axiom report, not the
 > sources.
 
-**Axiom check.** `axioms.txt` records `#print axioms` for 446 declarations.
+**Axiom check.** `axioms.txt` records `#print axioms` for 446 declarations of
+the nine modules up to `Chemistry.lean`; the six `Effective*.lean` modules
+carry their own `#print axioms` commands (52 in all), reported at build time.
 Every one depends on exactly the three standard Lean axioms — `propext`,
 `Classical.choice`, `Quot.sound` — and **none depends on `sorryAx`**, which is
 the machine-checkable statement that nothing reported there is assumed. The
@@ -174,17 +184,40 @@ connected admissible graphs. The proof composes `spectrum_eq_profile_image`
 with `semilinear_image` and `balancedAccepted_semilinear`, which in turn rest
 on `realizable_iff_accepted` and `label_histograms_semilinear`.
 
-**One precision.** The paper claims the spectrum is *effectively* semilinear.
-What is proved here is
+## Effectiveness
+
+`spectrum_semilinear` is existential:
 
 ```
 IsSemilinear S := ∃ P : SemilinearPresentation I, denote P = S
 ```
 
-— semilinearity, with the presentation quantified existentially. Effectiveness
-is the stronger statement that the presentation is *computable* from the input,
-and would need a function rather than an existential. That gap is not yet
-closed in Lean.
+The paper claims more — that the presentation is *computable* from the input.
+The six `Effective*.lean` modules prove that form with a function rather than
+an existential:
+
+```
+def computeSpectrum : SemilinearPresentation L.Profile
+theorem computeSpectrum_correct : denote D.computeSpectrum = spectrum L
+```
+
+`D : LCSLists L` supplies explicit enumerations of the types and colours of
+`L`; nothing else is assumed. The pipeline is: bounded Diophantine fibres
+(`EffectiveDiophantine`), linear systems over presentations
+(`EffectiveSystems`), Parikh images of finite grammars (`EffectiveGrammar`),
+balance equations (`EffectiveBalances`), finite enumerations
+(`EffectiveFinite`), and the assembly with Boolean checkers for every
+certificate predicate (`EffectiveSpectrum`). No definition is
+`noncomputable`; the correctness *proofs* still use `Classical.choice`, the
+functions do not need it to run.
+
+`computeSpectrumIndexed` and `exportSpectrum` give the same presentation as
+plain lists of natural-number vectors. The `#eval` lines at the end of
+`EffectiveSpectrum.lean` run the whole pipeline on the smallest system (one
+type, no colours): the only connected admissible graph is an isolated vertex
+and the computed presentation is the single point `[1]`. This is a smoke
+test of executability; the construction is correctness-first and makes no
+claim of efficiency.
 
 Also not targeted: Erdős–Gallai, which Proposition 6.1 of the paper uses.
 
