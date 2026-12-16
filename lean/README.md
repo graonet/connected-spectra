@@ -33,11 +33,10 @@ No `native_decide`, no `unsafe`, no added axioms.
 > `lake build 2>&1 | tee lean_errors.log` and read the axiom report, not the
 > sources.
 
-**Axiom check.** `axioms.txt` records `#print axioms` for 446 declarations of
-the nine modules up to `Chemistry.lean`; the six `Effective*.lean` modules
-carry their own `#print axioms` commands (52 in all), reported at build time.
-Every one depends on exactly the three standard Lean axioms — `propext`,
-`Classical.choice`, `Quot.sound` — and **none depends on `sorryAx`**, which is
+**Axiom check.** `axioms.txt` records `#print axioms` for 506 declarations
+across all fifteen modules, 52 of them in the six `Effective*.lean` modules.
+Every one depends only on the three standard Lean axioms — `propext`,
+`Classical.choice`, `Quot.sound` — or a subset of them (eight use none), and **none depends on `sorryAx`**, which is
 the machine-checkable statement that nothing reported there is assumed. The
 development now has **no open goals**: no `sorry` remains anywhere.
 

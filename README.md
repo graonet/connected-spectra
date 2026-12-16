@@ -8,7 +8,7 @@
 [![Lean](https://img.shields.io/badge/Lean-4.14.0-34495e)](lean/README.md)
 [![Mathlib](https://img.shields.io/badge/Mathlib-formal%20proofs-5865a8)](lean/README.md)
 [![Parikh](https://img.shields.io/badge/Parikh-machine%20checked-238636)](lean/README.md)
-[![Audit](https://img.shields.io/badge/audited%20declarations-446-238636)](lean/axioms.txt)
+[![Audit](https://img.shields.io/badge/audited%20declarations-506-238636)](lean/axioms.txt)
 [![Python](https://img.shields.io/badge/Python-45%20checks%20passing-3776ab)](#reproduce-the-experiments)
 [![Status](https://img.shields.io/badge/main%20theorem-machine%20checked-238636)](#formal-verification)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.16420-b31b1b)](https://arxiv.org/abs/2612.16420)
@@ -61,7 +61,7 @@ The diagram describes the manuscript's proof. Every arrow in it is formalized, u
 
 <div align="center">
 
-| **446** | **0** | **45** |
+| **506** | **0** | **45** |
 | :---: | :---: | :---: |
 | audited Lean declarations | depending on `sorryAx` | passing Python checks |
 
