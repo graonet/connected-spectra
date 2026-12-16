@@ -1,5 +1,6 @@
 import ConnectedSpectra.Certificate
 import Mathlib.Data.Sym.Card
+import Mathlib.Analysis.Asymptotics.Theta
 
 namespace ConnectedSpectra
 namespace Chem
@@ -1413,5 +1414,192 @@ theorem ratio_identity (S : ℕ) :
 #print axioms R_bounds
 #print axioms generators_independent
 #print axioms comp_injective
+
+/-! ### Asymptotic growth (the chemical theorem)
+
+The counting bounds above imply genuine Mathlib `IsTheta` statements
+over real-valued sequences along `Filter.atTop` on the naturals.
+No generating-function or quasipolynomial theorem is used.
+-/
+
+/-- Monotonicity of natural powers, with no dependence on the order API
+for powers beyond the elementary multiplication inequalities. -/
+private theorem chem_pow_mono (a b k : ℕ) (hab : a ≤ b) :
+    a ^ k ≤ b ^ k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    simp only [pow_succ]
+    exact (Nat.mul_le_mul_right a ih).trans
+      (Nat.mul_le_mul_left (b ^ k) hab)
+
+/-- Elementary polynomial bounds on a shifted binomial coefficient:
+    n^k ≤ k! * choose(n+k,k) ≤ (n+k)^k. -/
+private theorem choose_scaled_bounds (n k : ℕ) :
+    n ^ k ≤ Nat.factorial k * Nat.choose (n + k) k ∧
+      Nat.factorial k * Nat.choose (n + k) k ≤ (n + k) ^ k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have hstep : (n + k + 1) * Nat.choose (n + k) k =
+        (k + 1) * Nat.choose (n + k + 1) (k + 1) := by
+      first
+      | exact Nat.succ_mul_choose_eq (n + k) k
+      | rw [Nat.mul_comm (k + 1)]
+        exact Nat.succ_mul_choose_eq (n + k) k
+    have hsum : n + (k + 1) = n + k + 1 := by omega
+    have hprod :
+        Nat.factorial (k + 1) * Nat.choose (n + (k + 1)) (k + 1) =
+          (n + k + 1) * (Nat.factorial k * Nat.choose (n + k) k) := by
+      calc
+        Nat.factorial (k + 1) * Nat.choose (n + (k + 1)) (k + 1) =
+            Nat.factorial k * ((k + 1) * Nat.choose (n + k + 1) (k + 1)) := by
+              rw [Nat.factorial_succ, hsum]
+              ac_rfl
+        _ = Nat.factorial k * ((n + k + 1) * Nat.choose (n + k) k) := by
+              rw [← hstep]
+        _ = _ := by ac_rfl
+    change n ^ (k + 1) ≤
+        Nat.factorial (k + 1) * Nat.choose (n + (k + 1)) (k + 1) ∧
+      Nat.factorial (k + 1) * Nat.choose (n + (k + 1)) (k + 1) ≤
+        (n + (k + 1)) ^ (k + 1)
+    rw [hprod]
+    constructor
+    · calc
+        n ^ (k + 1) = n ^ k * n := by rw [pow_succ]
+        _ ≤ (Nat.factorial k * Nat.choose (n + k) k) * n :=
+          Nat.mul_le_mul_right n ih.1
+        _ ≤ (Nat.factorial k * Nat.choose (n + k) k) * (n + k + 1) :=
+          Nat.mul_le_mul_left _ (by omega)
+        _ = _ := Nat.mul_comm _ _
+    · calc
+        (n + k + 1) * (Nat.factorial k * Nat.choose (n + k) k) ≤
+            (n + k + 1) * (n + k) ^ k :=
+          Nat.mul_le_mul_left _ ih.2
+        _ ≤ (n + k + 1) * (n + (k + 1)) ^ k :=
+          Nat.mul_le_mul_left _
+            (chem_pow_mono (n + k) (n + (k + 1)) k (by omega))
+        _ = (n + (k + 1)) ^ (k + 1) := by
+          rw [pow_succ, hsum]
+          ac_rfl
+
+/-- The upper power bound also holds without the factorial multiplier. -/
+private theorem choose_power_upper (n k : ℕ) :
+    Nat.choose (n + k) k ≤ (n + k) ^ k := by
+  have hf : 1 ≤ Nat.factorial k := Nat.factorial_pos k
+  calc
+    Nat.choose (n + k) k = 1 * Nat.choose (n + k) k := by simp
+    _ ≤ Nat.factorial k * Nat.choose (n + k) k :=
+      Nat.mul_le_mul_right _ hf
+    _ ≤ (n + k) ^ k := (choose_scaled_bounds n k).2
+
+/-- Explicit uniform bounds giving R(S) = Θ(S^16).
+The constants are deliberately coarse: only the growth exponent matters. -/
+theorem R_power_bounds (S : ℕ) (hS : 18 ≤ S) :
+    S ^ 16 ≤ (4 ^ 16 * Nat.factorial 16) * R S ∧
+      R S ≤ 2 ^ 16 * S ^ 16 := by
+  let M := (S + 1) / 3
+  have hM : S ≤ 4 * M := by
+    dsimp [M]
+    omega
+  have hb := R_bounds S (by omega)
+  constructor
+  · calc
+      S ^ 16 ≤ (4 * M) ^ 16 := chem_pow_mono S (4 * M) 16 hM
+      _ = 4 ^ 16 * M ^ 16 := by rw [mul_pow]
+      _ ≤ 4 ^ 16 * (Nat.factorial 16 * Nat.choose (M + 16) 16) :=
+        Nat.mul_le_mul_left _ (choose_scaled_bounds M 16).1
+      _ ≤ 4 ^ 16 * (Nat.factorial 16 * R S) :=
+        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hb.1)
+      _ = (4 ^ 16 * Nat.factorial 16) * R S := by rw [Nat.mul_assoc]
+  · calc
+      R S ≤ Nat.choose (S + 16) 16 := hb.2
+      _ ≤ (S + 16) ^ 16 := choose_power_upper S 16
+      _ ≤ (2 * S) ^ 16 :=
+        chem_pow_mono (S + 16) (2 * S) 16 (by omega)
+      _ = 2 ^ 16 * S ^ 16 := by rw [mul_pow]
+
+/-- F(S) has growth exponent 18, since F(S) = choose(S+18,18). -/
+theorem F_power_bounds (S : ℕ) (hS : 18 ≤ S) :
+    S ^ 18 ≤ Nat.factorial 18 * F S ∧
+      F S ≤ 2 ^ 18 * S ^ 18 := by
+  unfold F
+  constructor
+  · exact (choose_scaled_bounds S 18).1
+  · calc
+      Nat.choose (S + 18) 18 ≤ (S + 18) ^ 18 :=
+        choose_power_upper S 18
+      _ ≤ (2 * S) ^ 18 :=
+        chem_pow_mono (S + 18) (2 * S) 18 (by omega)
+      _ = 2 ^ 18 * S ^ 18 := by rw [mul_pow]
+
+/-- Convert two uniform natural-number bounds into the standard Mathlib
+asymptotic equivalence after coercion to real numbers. -/
+private theorem chem_isTheta_of_nat_bounds (f g : ℕ → ℕ) (C D N : ℕ)
+    (h : ∀ n : ℕ, N ≤ n → f n ≤ C * g n ∧ g n ≤ D * f n) :
+    Asymptotics.IsTheta Filter.atTop
+      (fun n : ℕ => (f n : ℝ)) (fun n : ℕ => (g n : ℝ)) := by
+  constructor
+  · apply Asymptotics.isBigO_iff.mpr
+    refine ⟨(C : ℝ), Filter.eventually_atTop.2 ⟨N, ?_⟩⟩
+    intro n hn
+    have hh : (f n : ℝ) ≤ (C : ℝ) * (g n : ℝ) := by
+      exact_mod_cast (h n hn).1
+    have hf : (0 : ℝ) ≤ (f n : ℝ) := by positivity
+    have hg : (0 : ℝ) ≤ (g n : ℝ) := by positivity
+    change ‖(f n : ℝ)‖ ≤ (C : ℝ) * ‖(g n : ℝ)‖
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hf, abs_of_nonneg hg] using hh
+  · apply Asymptotics.isBigO_iff.mpr
+    refine ⟨(D : ℝ), Filter.eventually_atTop.2 ⟨N, ?_⟩⟩
+    intro n hn
+    have hh : (g n : ℝ) ≤ (D : ℝ) * (f n : ℝ) := by
+      exact_mod_cast (h n hn).2
+    have hf : (0 : ℝ) ≤ (f n : ℝ) := by positivity
+    have hg : (0 : ℝ) ≤ (g n : ℝ) := by positivity
+    change ‖(g n : ℝ)‖ ≤ (D : ℝ) * ‖(f n : ℝ)‖
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hf, abs_of_nonneg hg] using hh
+
+/-- The exact chemical growth exponent: R(S) = Θ(S^16). -/
+theorem R_isTheta :
+    Asymptotics.IsTheta Filter.atTop
+      (fun S : ℕ => (R S : ℝ)) (fun S : ℕ => (S : ℝ) ^ 16) := by
+  simpa only [Nat.cast_pow] using
+    (chem_isTheta_of_nat_bounds R (fun S : ℕ => S ^ 16)
+      (2 ^ 16) (4 ^ 16 * Nat.factorial 16) 18
+      (fun S hS => ⟨(R_power_bounds S hS).2, (R_power_bounds S hS).1⟩))
+
+/-- The unrestricted composition space: F(S) = Θ(S^18). -/
+theorem F_isTheta :
+    Asymptotics.IsTheta Filter.atTop
+      (fun S : ℕ => (F S : ℝ)) (fun S : ℕ => (S : ℝ) ^ 18) := by
+  simpa only [Nat.cast_pow] using
+    (chem_isTheta_of_nat_bounds F (fun S : ℕ => S ^ 18)
+      (2 ^ 18) (Nat.factorial 18) 18
+      (fun S hS => ⟨(F_power_bounds S hS).2, (F_power_bounds S hS).1⟩))
+
+/-- Quadratic decay of the realizable proportion:
+    R(S) / F(S) = Θ(S^(-2)).
+We write the comparison function as 1 / S^2. -/
+theorem ratio_isTheta :
+    Asymptotics.IsTheta Filter.atTop
+      (fun S : ℕ => (R S : ℝ) / (F S : ℝ))
+      (fun S : ℕ => ((S : ℝ) ^ 2)⁻¹) := by
+  have he :
+      (fun S : ℕ => (S : ℝ) ^ 16 / (S : ℝ) ^ 18) =
+        (fun S : ℕ => ((S : ℝ) ^ 2)⁻¹) := by
+    funext S
+    by_cases hS : S = 0
+    · simp [hS]
+    · have hne : (S : ℝ) ≠ 0 := by exact_mod_cast hS
+      field_simp [hne] <;> ring
+  rw [← he]
+  exact R_isTheta.div F_isTheta
+
+#print axioms R_power_bounds
+#print axioms F_power_bounds
+#print axioms R_isTheta
+#print axioms F_isTheta
+#print axioms ratio_isTheta
+
 end Chem
 end ConnectedSpectra

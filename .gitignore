@@ -18,7 +18,7 @@ logs/certificate_n5.log
 
 # manuscript: only the final PDF is kept
 manuscript/*
-!manuscript/connected_spectra_final.pdf
+!manuscript/connected_spectra_article_final.pdf
 applications/
 
 # not for the repo

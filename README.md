@@ -79,7 +79,7 @@ The Lean development goes beyond translating the paper's graph lemmas: it builds
 | `CertificateEncoding.lean` | `realizable_iff_accepted` | ✅ Checked |
 | `Parikh.lean` | `productionHistogram_iff`, `label_histograms_semilinear` | ✅ Checked |
 | `MainTheorem.lean` | `spectrum_semilinear` | ✅ Checked |
-| `Chemistry.lean` | `R_bounds`, the chemical exponent | ✅ Checked |
+| `Chemistry.lean` | `R_bounds`, `R_isTheta`, `F_isTheta`, `ratio_isTheta` | ✅ Checked |
 | `Effective*.lean` (6 modules) | `computeSpectrum`, `computeSpectrum_correct` | ✅ Checked |
 
 ### The main theorem

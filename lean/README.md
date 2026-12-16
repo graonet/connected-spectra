@@ -18,7 +18,7 @@ complete. No `sorry` remains.
 | `Parikh.lean` | 1283 | 63 | — |
 | `MainTheorem.lean` | 332 | 8 | — |
 | `CertificateEncoding.lean` | 4435 | 218 | — |
-| `Chemistry.lean` | 1417 | 44 | — |
+| `Chemistry.lean` | 1605 | 53 | — |
 | `EffectiveDiophantine.lean` | 431 | 13 | — |
 | `EffectiveSystems.lean` | 239 | 9 | — |
 | `EffectiveGrammar.lean` | 403 | 12 | — |
@@ -109,6 +109,19 @@ connector is allowed, differs from its fragment and has strictly lower rank.
 theorem R_bounds (S : ℕ) (hS : 2 ≤ S) :
     Nat.choose ((S + 1) / 3 + 16) 16 ≤ R S ∧ R S ≤ Nat.choose (S + 16) 16
 ```
+
+The asymptotic form is stated in Mathlib's own `Asymptotics.IsTheta`, along
+`Filter.atTop` on ℕ after coercion to ℝ:
+
+```
+theorem R_isTheta     : IsTheta atTop (fun S => (R S : ℝ)) (fun S => (S : ℝ) ^ 16)
+theorem F_isTheta     : IsTheta atTop (fun S => (F S : ℝ)) (fun S => (S : ℝ) ^ 18)
+theorem ratio_isTheta : IsTheta atTop (fun S => (R S : ℝ) / (F S : ℝ))
+                                      (fun S => ((S : ℝ) ^ 2)⁻¹)
+```
+
+They follow from `R_power_bounds` and `F_power_bounds`, explicit two-sided
+polynomial bounds valid for `S ≥ 18`.
 
 Both bounds are proved, as are `generators_independent` (triangularity of the
 17×17 generator matrix), `comp_injective` and `ratio_identity` — the last
